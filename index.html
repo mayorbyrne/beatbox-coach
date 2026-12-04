@@ -207,7 +207,7 @@ function render(){if(grid.kick)drawRows();
   $('tip').textContent='Tip: '+tip;
   pads();draw();
 }
-function beep(c,f){try{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.12);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.13)}catch(e){}}
+function beep(c,f,len){len=len||.12;try{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+len);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+len+.01)}catch(e){}}
 function ac(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx}
 function play(a,when){try{const c=ac(),b=c.createBuffer(1,a.wave.length,a.sr);b.copyToChannel(a.wave,0);const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(when||0)}catch(e){}}
 $('pads').addEventListener('click',e=>{const p=e.target.closest('.pad');if(!p)return;cur=p.dataset.k;render();play(ref[cur])});
@@ -222,10 +222,10 @@ $('rec').onclick=async()=>{const b=$('rec');$('err').hidden=true;let st;
    src.connect(pr);pr.connect(c.destination);b.disabled=true;
    const cd=$('count'),wait=ms=>new Promise(r=>setTimeout(r,ms));cd.hidden=false;cd.classList.remove('go');
    for(let i=3;i>0;i--){cd.innerHTML=i+'<small>get ready</small>';beep(c,660);b.textContent='Get ready… '+i;await wait(1000)}
-   cd.classList.add('go');cd.innerHTML='GO<small>do your sound now</small>';beep(c,1320);await wait(150);
-   chunks.length=0;b.textContent='● Recording…';await wait(2000);cd.hidden=true;
+   chunks.length=0;cd.classList.add('go');cd.innerHTML='GO<small>do your sound now</small>';beep(c,1320,.07);b.textContent='● Recording…';await wait(2200);cd.hidden=true;
    pr.disconnect();src.disconnect();st.getTracks().forEach(t=>t.stop());
-   const n=chunks.reduce((a,x)=>a+x.length,0),d=new Float32Array(n);let o=0;for(const x of chunks){d.set(x,o);o+=x.length}
+   const n=chunks.reduce((a,x)=>a+x.length,0),all=new Float32Array(n);let o=0;for(const x of chunks){all.set(x,o);o+=x.length}
+   const skip=Math.floor(c.sampleRate*(.28+(c.outputLatency||0)+(c.baseLatency||0))),d=all.subarray(Math.min(skip,n));
    const a=analyse(d,c.sampleRate);if(!a)throw{quiet:1};you[cur]=a;render()}
   catch(e){$('count').hidden=true;if(st)st.getTracks().forEach(t=>t.stop());$('err').textContent=e&&e.quiet?'Didn’t hear anything. Get closer to the mic and try again.':'The microphone isn’t available here. Check the site’s mic permission in Chrome, or use Add a file.';$('err').hidden=false}
   b.disabled=false;b.textContent='● Record 2 sec'};

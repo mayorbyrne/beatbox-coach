@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#202322"><meta name="mobile-web-app-capable" content="yes"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#202322"><meta name="mobile-web-app-capable" content="yes"></head><body>
 <title>Beatbox Coach</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -66,6 +66,28 @@ input[type=range]{accent-color:var(--ref);width:140px}
 select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--ink);background:var(--body);color:var(--ink)}
 .note{font-size:13px;color:var(--mute);margin-top:12px}
 .err{color:#ffb4a0;font-size:14px}
+.count{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,22,21,.82);border-radius:12px;font:400 clamp(90px,18vw,150px)/1 "Archivo Black",sans-serif;color:var(--scr-ink);z-index:2}
+.count.go{color:var(--you)}
+.count small{display:block;font:600 16px Inter,sans-serif;color:#a9b2ac;text-align:center;margin-top:8px}
+.beat{margin-top:18px}
+.beat h2{font:400 clamp(26px,3.5vw,34px)/1.1 "Archivo Black",sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+.beat .sub{margin-bottom:14px}
+.bctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.bctl label{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.row{margin-bottom:14px}
+.rhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:6px}
+.rhead b{font:400 18px "Archivo Black",sans-serif;min-width:90px}
+.rhead small{color:var(--mute);font-size:13px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{appearance:none;border:0;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;padding:6px 14px;min-height:36px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--body)}
+.cells{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px}
+.cell{appearance:none;border:0;border-radius:6px;height:44px;cursor:pointer;background:light-dark(#d9d4c9,#2c2c2c);padding:0}
+.cell.q{background:light-dark(#cbc5b8,#383838)}
+.cell.on{background:var(--ref)}
+.cell.on.mine{background:var(--you)}
+.cell.now{outline:3px solid var(--ink);outline-offset:-3px}
+@media(max-width:640px){.cells{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media(max-width:600px){.m{grid-template-columns:88px minmax(0,1fr) auto}.fig{min-height:210px}}
 @media(prefers-reduced-motion:reduce){.pad:active{transform:none}}
 </style>
@@ -81,7 +103,7 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
       <div class="score"><b id="score">–</b><small>match out of 100</small></div>
     </div>
     <div class="legend"><span style="--c:var(--ref)">Reference</span><span style="--c:var(--you)">Your take</span></div>
-    <div class="fig" id="fig"><svg id="wave" aria-label="Reference and your waveform"></svg></div>
+    <div class="fig" id="fig"><svg id="wave" aria-label="Reference and your waveform"></svg><div class="count" id="count" hidden></div></div>
     <div class="meters" id="meters"></div>
     <div class="tip" id="tip"></div>
   </div>
@@ -97,15 +119,21 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
       <input id="file" type="file" accept="audio/*" hidden>
     </div>
     <p class="err" id="err" hidden></p>
-    <div class="loop">
-      <button class="btn" id="loopBtn">Practice loop</button>
-      <div class="steps" id="steps"><i>B</i><i>t</i><i>Pf</i><i>t</i></div>
-      <label>Play <select id="src"><option value="ref">Reference sounds</option><option value="mine">My takes</option><option value="solo">Current take only</option></select></label>
-      <label>Tempo <input type="range" id="bpm" min="60" max="120" value="85"> <span id="bpmV">85</span> bpm</label>
-    </div>
-    <p class="note">Press Record, wait for the count, then do one sound close to the mic. Your takes stay in this browser tab. In the loop, “My takes” plays your recordings and fills any sound you haven’t recorded yet with the reference (shown orange).</p>
+    <p class="note">Press Record, wait for the count, then do one sound close to the mic. Your takes stay in this browser tab.</p>
   </div>
 </div>
+
+<section class="unit beat">
+  <h2>Beat maker</h2>
+  <p class="sub">Tap the squares to build a beat. Each row can use the reference sound or your own take.</p>
+  <div class="bctl">
+    <button class="btn main" id="bPlay">▶ Play beat</button>
+    <label>Tempo <input type="range" id="bpm" min="60" max="130" value="85"> <span id="bpmV">85</span> bpm</label>
+    <label>Start from <select id="preset"><option value="">Pick a beat…</option><option value="starter">Starter: B t Pf t</option><option value="basic">Basic groove</option><option value="boombap">Boom bap</option><option value="four">Four on the floor</option><option value="clear">Empty</option></select></label>
+  </div>
+  <div id="rows"></div>
+  <p class="note">Orange squares play the reference, green ones play your take. A row set to “Mine” uses the reference until you record that sound.</p>
+</section>
 </div></div>
 
 <script>
@@ -164,7 +192,7 @@ function draw(){
   let ticks='';for(let t=0;t<=ms;t+=50){if(W<520&&t%100)continue;const x=t/ms*W;ticks+=`<line x1="${x}" x2="${x}" y1="0" y2="${H-L}" stroke="#3a403d"/><text x="${Math.min(W-14,Math.max(12,x))}" y="${H-6}" text-anchor="middle" fill="#9aa39d" font-size="13">${t}ms</text>`}
   s.innerHTML=ticks+`<path d="${path(r.wave,r.sr,0)}" fill="var(--ref)"/><path d="${path(y.wave,y.sr,lane)}" fill="var(--you)"/>`;
 }
-function render(){
+function render(){if(grid.kick)drawRows();
   const S=SOUNDS[cur],r=ref[cur],y=you[cur]||ex[cur];
   $('scrTitle').textContent=S.title;$('howTitle').textContent='How to do the '+S.name.toLowerCase();
   $('how').innerHTML=S.how.map(h=>`<li>${h}</li>`).join('');
@@ -179,6 +207,7 @@ function render(){
   $('tip').textContent='Tip: '+tip;
   pads();draw();
 }
+function beep(c,f){try{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.12);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.13)}catch(e){}}
 function ac(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx}
 function play(a,when){try{const c=ac(),b=c.createBuffer(1,a.wave.length,a.sr);b.copyToChannel(a.wave,0);const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(when||0)}catch(e){}}
 $('pads').addEventListener('click',e=>{const p=e.target.closest('.pad');if(!p)return;cur=p.dataset.k;render();play(ref[cur])});
@@ -191,24 +220,39 @@ $('rec').onclick=async()=>{const b=$('rec');$('err').hidden=true;let st;
   try{const c=ac();st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
    const src=c.createMediaStreamSource(st),pr=c.createScriptProcessor(4096,1,1),chunks=[];pr.onaudioprocess=e=>chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
    src.connect(pr);pr.connect(c.destination);b.disabled=true;
-   for(let i=3;i>0;i--){b.textContent='Go in '+i+'…';await new Promise(r=>setTimeout(r,500))}
-   chunks.length=0;b.textContent='● Recording…';await new Promise(r=>setTimeout(r,2000));
+   const cd=$('count'),wait=ms=>new Promise(r=>setTimeout(r,ms));cd.hidden=false;cd.classList.remove('go');
+   for(let i=3;i>0;i--){cd.innerHTML=i+'<small>get ready</small>';beep(c,660);b.textContent='Get ready… '+i;await wait(1000)}
+   cd.classList.add('go');cd.innerHTML='GO<small>do your sound now</small>';beep(c,1320);await wait(150);
+   chunks.length=0;b.textContent='● Recording…';await wait(2000);cd.hidden=true;
    pr.disconnect();src.disconnect();st.getTracks().forEach(t=>t.stop());
    const n=chunks.reduce((a,x)=>a+x.length,0),d=new Float32Array(n);let o=0;for(const x of chunks){d.set(x,o);o+=x.length}
    const a=analyse(d,c.sampleRate);if(!a)throw{quiet:1};you[cur]=a;render()}
-  catch(e){if(st)st.getTracks().forEach(t=>t.stop());$('err').textContent=e&&e.quiet?'Didn’t hear anything. Get closer to the mic and try again.':'The microphone isn’t available here. Check the site’s mic permission in Chrome, or use Add a file.';$('err').hidden=false}
+  catch(e){$('count').hidden=true;if(st)st.getTracks().forEach(t=>t.stop());$('err').textContent=e&&e.quiet?'Didn’t hear anything. Get closer to the mic and try again.':'The microphone isn’t available here. Check the site’s mic permission in Chrome, or use Add a file.';$('err').hidden=false}
   b.disabled=false;b.textContent='● Record 2 sec'};
-$('bpm').oninput=e=>{$('bpmV').textContent=e.target.value;if(loopT){stop();start()}};
-const pat=['kick','hat','snare','hat'];
-function tick(){const m=$('src').value,st=[...$('steps').children],k=pat[step%4];
-  if(m==='solo'){st.forEach(el=>el.classList.remove('on'));play(you[cur]||ex[cur]);step++;return}
-  const mine=m==='mine'&&you[k];st.forEach((el,i)=>{el.classList.toggle('on',i===step%4);el.classList.toggle('mine',i===step%4&&!!mine)});
-  play(m==='mine'?(you[k]||ref[k]):ref[k]);step++}
-$('src').onchange=()=>{if(loopT){stop();start()}};
-function start(){step=0;tick();loopT=setInterval(tick,60000/+$('bpm').value/2);$('loopBtn').textContent='Stop loop'}
-function stop(){clearInterval(loopT);loopT=null;[...$('steps').children].forEach(el=>el.classList.remove('on'));$('loopBtn').textContent='Practice loop'}
-$('loopBtn').onclick=()=>loopT?stop():start();
-build();render();
+const ROWS=['kick','hat','snare'],N=16;
+const PRESETS={starter:{kick:[0,8],hat:[4,12],snare:[]},basic:{kick:[0,8],hat:[2,6,10,14],snare:[4,12]},boombap:{kick:[0,6,10],hat:[2,8,14],snare:[4,12]},four:{kick:[0,4,8,12],hat:[2,6,10,14],snare:[]},clear:{kick:[],hat:[],snare:[]}};
+let grid={},srcOf={kick:'ref',hat:'ref',snare:'ref'},playing=false,nextT=0,sStep=0,timer=null,shown=-1;
+function load(name){const P=PRESETS[name];ROWS.forEach(k=>{grid[k]=Array(N).fill(false);P[k].forEach(i=>grid[k][i]=true)})}
+function save(){try{localStorage.setItem('bbc-beat',JSON.stringify({grid,srcOf,bpm:$('bpm').value}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem('bbc-beat')||'null');if(d&&d.grid&&ROWS.every(k=>Array.isArray(d.grid[k])&&d.grid[k].length===N)){grid=d.grid;Object.assign(srcOf,d.srcOf||{});if(d.bpm){$('bpm').value=d.bpm;$('bpmV').textContent=d.bpm}}else load('basic')}catch(e){load('basic')}
+function soundFor(k){return srcOf[k]==='mine'&&you[k]?you[k]:ref[k]}
+function drawRows(){
+  $('rows').innerHTML=ROWS.map(k=>{const S=SOUNDS[k],mine=srcOf[k]==='mine'&&!!you[k];
+    return `<div class="row"><div class="rhead"><b>${S.key} ${S.name}</b><span class="seg"><button data-r="${k}" data-s="ref" aria-pressed="${srcOf[k]==='ref'}">Reference</button><button data-r="${k}" data-s="mine" aria-pressed="${srcOf[k]==='mine'}">Mine</button></span>${srcOf[k]==='mine'&&!you[k]?'<small>no take yet, using reference</small>':''}</div>
+    <div class="cells">${grid[k].map((on,i)=>`<button class="cell${i%4===0?' q':''}${on?' on':''}${on&&mine?' mine':''}${i===shown?' now':''}" data-r="${k}" data-i="${i}" aria-label="${S.name} step ${i+1}" aria-pressed="${on}"></button>`).join('')}</div></div>`}).join('');
+}
+$('rows').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const k=t.dataset.r;
+  if(t.dataset.s){srcOf[k]=t.dataset.s}else{const i=+t.dataset.i;grid[k][i]=!grid[k][i];if(grid[k][i]&&!playing)play(soundFor(k))}
+  drawRows();save()});
+$('preset').onchange=e=>{if(!e.target.value)return;load(e.target.value);e.target.value='';drawRows();save()};
+$('bpm').oninput=e=>{$('bpmV').textContent=e.target.value;save()};
+function sched(){const c=ac(),dur=60/+$('bpm').value/4;
+  while(nextT<c.currentTime+.12){const i=sStep%N;ROWS.forEach(k=>{if(grid[k][i])play(soundFor(k),nextT)});
+    const at=nextT;setTimeout(()=>{if(playing){shown=i;document.querySelectorAll('.cell.now').forEach(x=>x.classList.remove('now'));document.querySelectorAll(`.cell[data-i="${i}"]`).forEach(x=>x.classList.add('now'))}},Math.max(0,(at-c.currentTime)*1000));
+    nextT+=dur;sStep++}}
+$('bPlay').onclick=()=>{if(playing){playing=false;clearInterval(timer);shown=-1;drawRows();$('bPlay').textContent='▶ Play beat';return}
+  const c=ac();playing=true;sStep=0;nextT=c.currentTime+.06;sched();timer=setInterval(sched,25);$('bPlay').textContent='■ Stop beat'};
+build();render();drawRows();
 const ro=new ResizeObserver(draw);ro.observe($('wave'));
 }
 </script>

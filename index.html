@@ -13,6 +13,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#e9e6df,#141414);--body:light-dark(#f6f4ef,#1f1f1f);--ink:light-dark(#1b1b1b,#f1efe9);--mute:light-dark(#5d5a55,#a8a49c);--screen:#202322;--scr-ink:#e9efe9;--ref:#ff6a2b;--you:#5fe0b5;--line:light-dark(#cfcac0,#333)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
 .band{padding-block:clamp(20px,3vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1180px;margin:0 auto}
@@ -66,8 +67,12 @@ input[type=range]{accent-color:var(--ref);width:140px}
 select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--ink);background:var(--body);color:var(--ink)}
 .note{font-size:13px;color:var(--mute);margin-top:12px}
 .err{color:#ffb4a0;font-size:14px}
-.count{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,22,21,.82);border-radius:12px;font:400 clamp(90px,18vw,150px)/1 "Archivo Black",sans-serif;color:var(--scr-ink);z-index:2}
-.count.go{color:var(--you)}
+.count{position:fixed;inset:0;display:grid;place-content:center;background:rgba(20,22,21,.94);font:400 clamp(110px,30vw,200px)/1 "Archivo Black",sans-serif;color:#e9efe9;z-index:50;text-align:center;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px)}
+.count.go{background:#22c08a;color:#0d2a1f}
+.count.go small{color:#0d2a1f}
+.count .bar{height:10px;border-radius:5px;background:rgba(13,42,31,.25);margin:18px auto 0;width:min(70vw,320px);overflow:hidden}
+.count .bar i{display:block;height:100%;width:100%;background:#0d2a1f;transform-origin:left;animation:drain 2s linear forwards}
+@keyframes drain{to{transform:scaleX(0)}}
 .count small{display:block;font:600 16px Inter,sans-serif;color:#a9b2ac;text-align:center;margin-top:8px}
 .beat{margin-top:18px}
 .beat h2{font:400 clamp(26px,3.5vw,34px)/1.1 "Archivo Black",sans-serif;letter-spacing:-.02em;margin:0 0 4px}
@@ -103,7 +108,7 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
       <div class="score"><b id="score">–</b><small>match out of 100</small></div>
     </div>
     <div class="legend"><span style="--c:var(--ref)">Reference</span><span style="--c:var(--you)">Your take</span></div>
-    <div class="fig" id="fig"><svg id="wave" aria-label="Reference and your waveform"></svg><div class="count" id="count" hidden></div></div>
+    <div class="fig" id="fig"><svg id="wave" aria-label="Reference and your waveform"></svg></div>
     <div class="meters" id="meters"></div>
     <div class="tip" id="tip"></div>
   </div>
@@ -119,7 +124,7 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
       <input id="file" type="file" accept="audio/*" hidden>
     </div>
     <p class="err" id="err" hidden></p>
-    <p class="note">Press Record, wait for the count, then do one sound close to the mic. Your takes stay in this browser tab.</p>
+    <p class="note">Press Record. After 3, 2, 1 the screen turns green: that’s your cue. Do one sound, close to the mic. Your takes stay in this browser tab.</p>
   </div>
 </div>
 
@@ -136,6 +141,7 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
 </section>
 </div></div>
 
+<div class="count" id="count" hidden></div>
 <script>
 {
 const SR=44100;
@@ -221,11 +227,12 @@ $('rec').onclick=async()=>{const b=$('rec');$('err').hidden=true;let st;
    const src=c.createMediaStreamSource(st),pr=c.createScriptProcessor(4096,1,1),chunks=[];pr.onaudioprocess=e=>chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
    src.connect(pr);pr.connect(c.destination);b.disabled=true;
    const cd=$('count'),wait=ms=>new Promise(r=>setTimeout(r,ms));cd.hidden=false;cd.classList.remove('go');
-   for(let i=3;i>0;i--){cd.innerHTML=i+'<small>get ready</small>';beep(c,660);b.textContent='Get ready… '+i;await wait(1000)}
-   chunks.length=0;cd.classList.add('go');cd.innerHTML='GO<small>do your sound now</small>';beep(c,1320,.07);b.textContent='● Recording…';await wait(2200);cd.hidden=true;
+   for(let i=3;i>0;i--){cd.innerHTML=i+'<small>get ready, sound comes on GO</small>';beep(c,660,.08);b.textContent='Get ready… '+i;await wait(1000)}
+   chunks.length=0;cd.classList.add('go');cd.innerHTML='GO!<small>do your sound now</small><div class="bar"><i></i></div>';b.textContent='● Recording…';await wait(2000);
+   cd.classList.remove('go');cd.innerHTML='✓<small>got it</small>';await wait(500);cd.hidden=true;
    pr.disconnect();src.disconnect();st.getTracks().forEach(t=>t.stop());
    const n=chunks.reduce((a,x)=>a+x.length,0),all=new Float32Array(n);let o=0;for(const x of chunks){all.set(x,o);o+=x.length}
-   const skip=Math.floor(c.sampleRate*(.28+(c.outputLatency||0)+(c.baseLatency||0))),d=all.subarray(Math.min(skip,n));
+   const skip=Math.floor(c.sampleRate*.05),d=all.subarray(Math.min(skip,n));
    const a=analyse(d,c.sampleRate);if(!a)throw{quiet:1};you[cur]=a;render()}
   catch(e){$('count').hidden=true;if(st)st.getTracks().forEach(t=>t.stop());$('err').textContent=e&&e.quiet?'Didn’t hear anything. Get closer to the mic and try again.':'The microphone isn’t available here. Check the site’s mic permission in Chrome, or use Add a file.';$('err').hidden=false}
   b.disabled=false;b.textContent='● Record 2 sec'};

@@ -1,0 +1,209 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#202322"><meta name="mobile-web-app-capable" content="yes"></head><body>
+<title>Beatbox Coach</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a hobby practice tool
+   IDEA a drum sampler: three big pads, a screen showing waveforms
+   PICTURE the sampler screen: reference wave over your wave, with a match score
+   COLOUR warm grey body, charcoal screen, signal orange accent, mint for "you"
+   TYPE Archivo Black display + Inter
+   LAYOUT laptop: pads left column, screen right; phone: title, screen, pads, controls */
+:root{color-scheme:light dark;--bg:light-dark(#e9e6df,#141414);--body:light-dark(#f6f4ef,#1f1f1f);--ink:light-dark(#1b1b1b,#f1efe9);--mute:light-dark(#5d5a55,#a8a49c);--screen:#202322;--scr-ink:#e9efe9;--ref:#ff6a2b;--you:#5fe0b5;--line:light-dark(#cfcac0,#333)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:400 clamp(32px,5vw,48px)/1.05 "Archivo Black",Impact,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 22px;max-width:60ch}
+.deck{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.deck{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+.unit{background:var(--body);border:1px solid var(--line);border-radius:18px;padding:18px}
+.pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pad{appearance:none;border:0;border-radius:12px;background:light-dark(#d9d4c9,#2c2c2c);color:var(--ink);padding:14px 6px 10px;cursor:pointer;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15);font:inherit}
+.pad b{font:400 30px/1 "Archivo Black",sans-serif}
+.pad span{font-size:13px;color:var(--mute)}
+.pad[aria-pressed=true]{background:var(--ref);color:#1b1b1b}
+.pad[aria-pressed=true] span{color:#3a1a0c}
+.pad:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+.pad:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.how{margin-top:16px}
+.how h2{font-size:18px;margin:0 0 6px}
+.how ol{margin:0;padding-left:20px}
+.how li{margin-bottom:6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{appearance:none;font:600 15px Inter,sans-serif;border-radius:999px;padding:11px 18px;min-height:44px;cursor:pointer;border:1.5px solid var(--ink);background:transparent;color:var(--ink)}
+.btn.main{background:var(--ink);color:var(--body)}
+.btn:hover{filter:brightness(1.1)}
+.screen{background:var(--screen);color:var(--scr-ink);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.top h2{margin:0;font-size:20px}
+.top p{margin:2px 0 0;color:#a9b2ac;font-size:14px}
+.score{text-align:right}
+.score b{font:400 clamp(44px,7vw,64px)/1 "Archivo Black",sans-serif;color:var(--you)}
+.score small{display:block;color:#a9b2ac;font-size:13px}
+.fig{position:relative;min-height:260px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.meters{display:grid;gap:10px}
+.m{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.track{position:relative;height:22px;background:#2e3331;border-radius:6px}
+.track i{position:absolute;top:3px;bottom:3px;border-radius:4px}
+.track .r{background:var(--ref);height:6px;top:2px}
+.track .y{background:var(--you);height:6px;top:auto;bottom:2px}
+.m em{font-style:normal;white-space:nowrap;color:#a9b2ac;font-variant-numeric:tabular-nums}
+.tip{background:#2b302e;border-radius:10px;padding:10px 12px;font-size:15px}
+.legend{display:flex;gap:16px;font-size:14px;color:#c7cec9;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.loop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.loop label{font-size:14px;color:var(--mute)}
+input[type=range]{accent-color:var(--ref);width:140px}
+.steps{display:flex;gap:6px}
+.steps i{font-style:normal;width:40px;height:40px;border-radius:8px;display:grid;place-items:center;background:light-dark(#d9d4c9,#2c2c2c);font-weight:700}
+.steps i.on{background:var(--ref);color:#1b1b1b}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.err{color:#ffb4a0;font-size:14px}
+@media(max-width:600px){.m{grid-template-columns:88px minmax(0,1fr) auto}.fig{min-height:210px}}
+@media(prefers-reduced-motion:reduce){.pad:active{transform:none}}
+</style>
+
+<div class="band"><div class="wrap">
+<h1>Beatbox Coach</h1>
+<p class="sub">Pick a sound, hear the reference, then record yourself and see how your take lines up: punch, length and brightness.</p>
+
+<div class="deck">
+  <div class="screen" id="screen">
+    <div class="top">
+      <div><h2 id="scrTitle">Kick drum, “B”</h2><p id="scrWho">Showing an example take. Record your own below.</p></div>
+      <div class="score"><b id="score">–</b><small>match out of 100</small></div>
+    </div>
+    <div class="legend"><span style="--c:var(--ref)">Reference</span><span style="--c:var(--you)">Your take</span></div>
+    <div class="fig" id="fig"><svg id="wave" aria-label="Reference and your waveform"></svg></div>
+    <div class="meters" id="meters"></div>
+    <div class="tip" id="tip"></div>
+  </div>
+
+  <div class="unit" style="order:-1">
+    <div class="pads" id="pads"></div>
+    <div class="how"><h2 id="howTitle"></h2><ol id="how"></ol></div>
+    <div class="btns">
+      <button class="btn main" id="playRef">▶ Hear reference</button>
+      <button class="btn" id="playYou">▶ Hear your take</button>
+      <button class="btn" id="rec">● Record 2 sec</button>
+      <label class="btn" for="file">Add a file</label>
+      <input id="file" type="file" accept="audio/*" hidden>
+    </div>
+    <p class="err" id="err" hidden></p>
+    <div class="loop">
+      <button class="btn" id="loopBtn">Practice loop</button>
+      <div class="steps" id="steps"><i>B</i><i>t</i><i>Pf</i><i>t</i></div>
+      <label>Tempo <input type="range" id="bpm" min="60" max="120" value="85"> <span id="bpmV">85</span> bpm</label>
+    </div>
+    <p class="note">Press Record, wait for the count, then do one sound close to the mic. Your takes stay in this browser tab.</p>
+  </div>
+</div>
+</div></div>
+
+<script>
+{
+const SR=44100;
+const SOUNDS={
+ kick:{key:'B',name:'Kick',title:'Kick drum, “B”',
+  how:['Close your lips and build a little air pressure behind them.','Release with a short, hard “B” without voicing it, like saying “b” with no vowel.','Keep it short: the punch is in the first split second.'],
+  tips:{attack:'Make the release sharper: lips tight, then pop them open fast.',len:'Cut it shorter. Stop the air right after the pop.',lenS:'Let it ring a touch longer, push a little more air.',bright:'Too hissy. Keep it low and round, more “b” and less “p”.',brightL:'A bit dull. Pop the lips harder for more click.'}},
+ hat:{key:'t',name:'Hi-hat',title:'Hi-hat, “t”',
+  how:['Put your tongue tip behind your top teeth.','Release a crisp, quiet “t” with no vowel after it.','Smile slightly: it brightens the sound.'],
+  tips:{attack:'Snap the tongue off faster for a crisper tick.',len:'Shorter! A hi-hat is a tiny tick, cut the air right away.',lenS:'Add a touch of “ts” hiss to let it ring a little.',bright:'Very bright already, ease off the hiss.',brightL:'Needs more sizzle. Smile and push air through your teeth.'}},
+ snare:{key:'Pf',name:'Snare',title:'Snare, “Pf”',
+  how:['Press your lips together and build pressure, like the kick.','Release a “P” and immediately let air rush out as “f” over your bottom lip.','It should sound like a short burst: “Pf!”'],
+  tips:{attack:'Hit the “P” harder before the “f”.',len:'Tighten up the “f”. Keep the burst short.',lenS:'Let the “f” spill out a bit longer.',bright:'Too much hiss. Lean on the “P” more.',brightL:'Needs more “f”. Push air across your lower lip.'}}
+};
+let cur='kick',ref={},you={},ex={},ctx=null,loopT=null,step=0;
+const $=id=>document.getElementById(id);
+function rnd(s){return()=>(s=s*16807%2147483647)/2147483647}
+function synth(type,v){ // v: variation for example takes
+  const r=rnd(type==='kick'?7:type==='hat'?11:13);const n=Math.floor(SR*.5),x=new Float32Array(n);
+  const V=v||{dec:1,att:0,lp:0};let ph=0,prev=0,lp=0;
+  for(let i=0;i<n;i++){const t=i/SR;const a=Math.min(1,t/(.002+V.att));
+   if(type==='kick'){const f=48+110*Math.exp(-t/.04);ph+=2*Math.PI*f/SR;x[i]=a*Math.sin(ph)*Math.exp(-t/(.09*V.dec))+(t<.006?(r()-.5)*.4:0)}
+   else if(type==='hat'){const w=r()*2-1,h=w-prev;prev=w;lp+= (h-lp)*(1-V.lp);x[i]=a*lp*.8*Math.exp(-t/(.028*V.dec))}
+   else{const w=r()*2-1;lp+=(w-lp)*(.35-V.lp*.3);ph+=2*Math.PI*190/SR;x[i]=a*(lp*1.1*Math.exp(-t/(.09*V.dec))+.5*Math.sin(ph)*Math.exp(-t/.03))}}
+  return x;
+}
+function analyse(x,sr){
+  let pk=0;for(const s of x)pk=Math.max(pk,Math.abs(s));if(pk<1e-4)return null;
+  let on=0;while(on<x.length&&Math.abs(x[on])<pk*.12)on++;on=Math.max(0,on-Math.floor(sr*.005));
+  const y=x.slice(on,on+Math.floor(sr*.5));const out=new Float32Array(y.length);for(let i=0;i<y.length;i++)out[i]=y[i]/pk;
+  const hop=Math.floor(sr*.002),env=[];for(let i=0;i<out.length;i+=hop){let m=0;for(let j=i;j<Math.min(i+hop,out.length);j++)m=Math.max(m,Math.abs(out[j]));env.push(m)}
+  let pi=0;env.forEach((e,i)=>{if(e>env[pi])pi=i});
+  let end=pi;for(let i=pi;i<env.length;i++){if(env[i]>.1)end=i}
+  const att=(pi+1)*2,len=(end+1)*2;
+  const zEnd=Math.min(out.length,(end+1)*hop);let z=0;for(let i=1;i<zEnd;i++)if((out[i]>=0)!==(out[i-1]>=0))z++;
+  const bright=z/(zEnd/sr)/2;
+  return{wave:out,sr,att,len,bright};
+}
+function close(a,b){return Math.exp(-Math.abs(Math.log(a/b)))}
+function scoreOf(r,y){return Math.round(100*(.25*close(r.att+2,y.att+2)+.4*close(r.len,y.len)+.35*close(r.bright,y.bright)))}
+function build(){
+  const vars={kick:{dec:1.7,att:.004,lp:0},hat:{dec:2.6,att:0,lp:.5},snare:{dec:.8,att:.002,lp:.25}};
+  for(const k in SOUNDS){ref[k]=analyse(synth(k),SR);ex[k]=analyse(synth(k,vars[k]),SR)}
+}
+function pads(){
+  $('pads').innerHTML=Object.entries(SOUNDS).map(([k,s])=>`<button class="pad" data-k="${k}" aria-pressed="${k===cur}"><b>${s.key}</b><span>${s.name}</span></button>`).join('');
+}
+function draw(){
+  const s=$('wave'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const r=ref[cur],y=you[cur]||ex[cur],L=24,lane=(H-L)/2,ms=350;
+  const path=(w,sr,top)=>{const n=Math.floor(sr*ms/1000),cols=Math.floor(W),mid=top+lane/2;let d='',u='';
+    for(let c=0;c<cols;c++){const a=Math.floor(c/cols*n),b=Math.floor((c+1)/cols*n);let mx=0;for(let i=a;i<b&&i<w.length;i++)mx=Math.max(mx,Math.abs(w[i]));const h=mx*lane*.46;d+=`${c?'L':'M'}${c},${(mid-h).toFixed(1)}`;u=`L${c},${(mid+h).toFixed(1)}`+u}
+    return d+u+'Z'};
+  let ticks='';for(let t=0;t<=ms;t+=50){if(W<520&&t%100)continue;const x=t/ms*W;ticks+=`<line x1="${x}" x2="${x}" y1="0" y2="${H-L}" stroke="#3a403d"/><text x="${Math.min(W-14,Math.max(12,x))}" y="${H-6}" text-anchor="middle" fill="#9aa39d" font-size="13">${t}ms</text>`}
+  s.innerHTML=ticks+`<path d="${path(r.wave,r.sr,0)}" fill="var(--ref)"/><path d="${path(y.wave,y.sr,lane)}" fill="var(--you)"/>`;
+}
+function render(){
+  const S=SOUNDS[cur],r=ref[cur],y=you[cur]||ex[cur];
+  $('scrTitle').textContent=S.title;$('howTitle').textContent='How to do the '+S.name.toLowerCase();
+  $('how').innerHTML=S.how.map(h=>`<li>${h}</li>`).join('');
+  $('scrWho').textContent=you[cur]?'Your latest take against the reference.':'Showing an example take. Record your own to replace it.';
+  $('score').textContent=scoreOf(r,y);
+  const rows=[['Punch','att','ms to peak',v=>v.toFixed(0)+' ms'],['Length','len','ms',v=>v.toFixed(0)+' ms'],['Brightness','bright','Hz',v=>(v/1000).toFixed(1)+' kHz']];
+  $('meters').innerHTML=rows.map(([lab,k,,f])=>{const mx=Math.max(r[k],y[k])*1.15;return `<div class="m"><span>${lab}</span><div class="track"><i class="r" style="left:0;width:${r[k]/mx*100}%"></i><i class="y" style="left:0;width:${y[k]/mx*100}%"></i></div><em>${f(r[k])} / ${f(y[k])}</em></div>`}).join('');
+  const c={att:close(r.att+2,y.att+2),len:close(r.len,y.len),bright:close(r.bright,y.bright)};
+  const worst=Object.entries(c).sort((a,b)=>a[1]-b[1])[0][0];
+  let tip;if(scoreOf(r,y)>=85)tip='Nice, that’s very close. Try it 10 times in a row and see if it stays consistent.';
+  else if(worst==='att')tip=S.tips.attack;else if(worst==='len')tip=y.len>r.len?S.tips.len:S.tips.lenS;else tip=y.bright>r.bright?S.tips.bright:S.tips.brightL;
+  $('tip').textContent='Tip: '+tip;
+  pads();draw();
+}
+function ac(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx}
+function play(a,when){try{const c=ac(),b=c.createBuffer(1,a.wave.length,a.sr);b.copyToChannel(a.wave,0);const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(when||0)}catch(e){}}
+$('pads').addEventListener('click',e=>{const p=e.target.closest('.pad');if(!p)return;cur=p.dataset.k;render();play(ref[cur])});
+$('playRef').onclick=()=>play(ref[cur]);
+$('playYou').onclick=()=>play(you[cur]||ex[cur]);
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('err').hidden=true;
+  try{const c=ac(),buf=await c.decodeAudioData(await f.arrayBuffer());const d=buf.getChannelData(0);const a=analyse(d,buf.sampleRate);
+   if(!a)throw 0;you[cur]=a;render()}catch(_){$('err').textContent='Couldn’t read that recording. Try an .m4a, .mp3 or .wav with the sound clearly audible.';$('err').hidden=false}};
+$('rec').onclick=async()=>{const b=$('rec');$('err').hidden=true;let st;
+  try{const c=ac();st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+   const src=c.createMediaStreamSource(st),pr=c.createScriptProcessor(4096,1,1),chunks=[];pr.onaudioprocess=e=>chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+   src.connect(pr);pr.connect(c.destination);b.disabled=true;
+   for(let i=3;i>0;i--){b.textContent='Go in '+i+'…';await new Promise(r=>setTimeout(r,500))}
+   chunks.length=0;b.textContent='● Recording…';await new Promise(r=>setTimeout(r,2000));
+   pr.disconnect();src.disconnect();st.getTracks().forEach(t=>t.stop());
+   const n=chunks.reduce((a,x)=>a+x.length,0),d=new Float32Array(n);let o=0;for(const x of chunks){d.set(x,o);o+=x.length}
+   const a=analyse(d,c.sampleRate);if(!a)throw{quiet:1};you[cur]=a;render()}
+  catch(e){if(st)st.getTracks().forEach(t=>t.stop());$('err').textContent=e&&e.quiet?'Didn’t hear anything. Get closer to the mic and try again.':'The microphone isn’t available here. Check the site’s mic permission in Chrome, or use Add a file.';$('err').hidden=false}
+  b.disabled=false;b.textContent='● Record 2 sec'};
+$('bpm').oninput=e=>{$('bpmV').textContent=e.target.value;if(loopT){stop();start()}};
+const pat=['kick','hat','snare','hat'];
+function tick(){const st=[...$('steps').children];st.forEach((el,i)=>el.classList.toggle('on',i===step%4));play(ref[pat[step%4]]);step++}
+function start(){step=0;tick();loopT=setInterval(tick,60000/+$('bpm').value/2);$('loopBtn').textContent='Stop loop'}
+function stop(){clearInterval(loopT);loopT=null;[...$('steps').children].forEach(el=>el.classList.remove('on'));$('loopBtn').textContent='Practice loop'}
+$('loopBtn').onclick=()=>loopT?stop():start();
+build();render();
+const ro=new ResizeObserver(draw);ro.observe($('wave'));
+}
+</script>
+
+</body></html>

@@ -118,6 +118,8 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
 .cell.br{cursor:default;height:26px;display:grid;place-items:center;font:700 11px Inter,sans-serif;color:#2f7fe0;background:transparent;border:1px dashed var(--line)}
 .cell.br.in{background:#7fb8ff;color:#0d2340;border-color:transparent}
 .cell.br.now{outline:3px solid var(--ink);outline-offset:-3px}
+.style{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--mute)}
+.style select{flex:1}
 .mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .mhead h2{margin:0}
 .btn.sm{min-height:40px;padding:8px 14px;font-size:14px}
@@ -163,6 +165,7 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
 
   <div class="unit" style="order:-1">
     <div class="pads" id="pads"></div>
+    <label class="style"><span id="styleLab">Style</span> <select id="style"></select></label>
     <div class="how"><h2 id="howTitle"></h2><ol id="how"></ol></div>
     <div class="mouth"><div class="mhead"><h2>Mouth position</h2><button class="btn sm" id="watch">▶ Watch &amp; listen</button></div>
       <div class="anim" id="anim" hidden></div><div class="panels" id="panels"></div>
@@ -189,16 +192,16 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
     <label>Start from <select id="preset"><option value="">Pick a beat…</option><option value="starter">Starter: B t Pf t</option><option value="basic">Basic groove</option><option value="boombap">Boom bap</option><option value="four">Four on the floor</option><option value="clear">Empty</option></select></label>
   </div>
   <div id="rows"></div>
-  <p class="note">Orange squares play the reference, green ones play your take. A row set to “Mine” uses the reference until you record that sound. The Breath row shows where to breathe: <b style="color:#2f7fe0">IN</b> on an inward snare, a dot for a quick nose sip.</p>
+  <p class="note">Orange squares play the reference, green ones play your take. A row set to “Mine” uses the reference until you record that sound. Pick each row’s style with the Style menu up top. The Breath row shows where to breathe: <b style="color:#2f7fe0">IN</b> on a sound that breathes in, a dot for a quick nose sip.</p>
 </section>
 
 <section class="unit beat breath">
   <h2>Breathing for long beats</h2>
   <p class="sub">A short beat fits in one breath. For long beats and breaks you keep air moving the whole time, without stopping to gasp.</p>
   <div class="bcards">
-    <div class="bcard"><b>1. Don’t blow</b><p>The kick, hi-hat and Pf snare don’t need air from your lungs. A little squeeze in your throat and mouth makes them, so they don’t use up your breath.</p><p class="try">Try it: hold your breath and do “B t Pf t” a few times. If you can keep going, you’re doing it right.</p></div>
+    <div class="bcard"><b>1. Don’t blow</b><p>The classic kick, closed hi-hat and Pf snare don’t need air from your lungs. A little squeeze in your throat and mouth makes them, so they don’t use up your breath.</p><p class="try">Try it: hold your breath and do “B t Pf t” a few times. If you can keep going, you’re doing it right.</p></div>
     <div class="bcard"><b>2. Breathe in on the snare</b><p>The inward K snare is a sharp “k” sucked <i>in</i> over the back of your tongue. Use it on beats 2 and 4 and you breathe in twice every bar without stopping.</p>
-      <div class="seg" id="snStyle"><button data-v="pf" aria-pressed="true">Snare: Pf (out)</button><button data-v="k" aria-pressed="false">Inward K (in)</button></div></div>
+      <div class="seg" id="snStyle"><button data-v="snare" aria-pressed="true">Snare: Pf (out)</button><button data-v="ksnare" aria-pressed="false">Inward K (in)</button></div></div>
     <div class="bcard"><b>3. Sip through your nose</b><p>In the gaps, and even during kicks and hats, take quick, small sips of air through your nose. Lots of little sips work better than one big gasp.</p></div>
   </div>
   <div class="trainer">
@@ -223,38 +226,73 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
 <script>
 {
 const SR=44100;
-const SOUNDS={
- kick:{key:'B',name:'Kick',title:'Kick drum, “B”',
-  how:['Close your lips and build a little air pressure behind them.','Release with a short, hard “B” without voicing it, like saying “b” with no vowel.','Keep it short: the punch is in the first split second.'],
-  tips:{attack:'Make the release sharper: lips tight, then pop them open fast.',len:'Cut it shorter. Stop the air right after the pop.',lenS:'Let it ring a touch longer, push a little more air.',bright:'Too hissy. Keep it low and round, more “b” and less “p”.',brightL:'A bit dull. Pop the lips harder for more click.'}},
- hat:{key:'t',name:'Hi-hat',title:'Hi-hat, “t”',
-  how:['Put your tongue tip behind your top teeth.','Release a crisp, quiet “t” with no vowel after it.','Smile slightly: it brightens the sound.'],
-  tips:{attack:'Snap the tongue off faster for a crisper tick.',len:'Shorter! A hi-hat is a tiny tick, cut the air right away.',lenS:'Add a touch of “ts” hiss to let it ring a little.',bright:'Very bright already, ease off the hiss.',brightL:'Needs more sizzle. Smile and push air through your teeth.'}},
- snare:{key:'Pf',name:'Snare',title:'Snare, “Pf”',
-  how:['Press your lips together and build pressure, like the kick.','Release a “P” and immediately let air rush out as “f” over your bottom lip.','It should sound like a short burst: “Pf!”'],
-  tips:{attack:'Hit the “P” harder before the “f”.',len:'Tighten up the “f”. Keep the burst short.',lenS:'Let the “f” spill out a bit longer.',bright:'Too much hiss. Lean on the “P” more.',brightL:'Needs more “f”. Push air across your lower lip.'}}
-};
-const MRI={t:'MRI video: see inside a beatboxer’s mouth',u:'https://sail.usc.edu/span/beatboxing/',s:'USC real-time MRI study, with clips of kicks, snares and hi-hats'};
-const SOB={t:'How to beatbox from zero',u:'https://www.schoolofbeatbox.com/how-to-beatbox-from-scratch-master-basic-sounds-snare-drum/',s:'School of Beatbox, step-by-step guide to the basic sounds'};
 const yt=q=>({t:'Video tutorials',u:'https://www.youtube.com/results?search_query='+encodeURIComponent(q),s:'YouTube search: '+q});
-const STAGES={
- kick:[{st:{lips:'closed',tongue:'rest',press:1},h:'1. Set',c:'Lips sealed, cheeks firm. Build a little air pressure behind them.'},
-       {st:{lips:'pop',tongue:'rest',air:'short'},h:'2. Pop',c:'Pop the lips open fast. Short burst, no voice.'}],
- hat:[{st:{lips:'smile',tongue:'ridge'},h:'1. Set',c:'Tongue tip on the ridge just behind your top teeth. Lips a little apart.'},
-      {st:{lips:'smile',tongue:'drop',air:'thin'},h:'2. Flick',c:'Flick the tip down for a crisp “t”. Air slips out through the teeth.'}],
- snare:[{st:{lips:'closed',tongue:'rest',press:1},h:'1. Set',c:'Lips pressed together, pressure built up like the kick.'},
-        {st:{lips:'f',tongue:'rest',air:'f'},h:'2. Pf!',c:'Pop the “P”, then the lower lip meets the top teeth and air rushes out as “f”.'}]
-};
-const LINKS={
- kick:[{t:'Kick drum, hi-hat and rimshot basics',u:'https://singing-lessons.wonderhowto.com/how-to/beatbox-basic-sounds-kick-drum-hi-hat-rimshot-0123403',s:'WonderHowTo video lesson'},MRI,SOB,yt('beatbox kick drum tutorial')],
- hat:[{t:'Kick drum, hi-hat and rimshot basics',u:'https://singing-lessons.wonderhowto.com/how-to/beatbox-basic-sounds-kick-drum-hi-hat-rimshot-0123403',s:'WonderHowTo video lesson'},MRI,SOB,yt('beatbox hi hat tutorial')],
- snare:[{t:'The classic snare sound',u:'https://singing-lessons.wonderhowto.com/how-to/beatbox-classic-snare-sound-0123940',s:'WonderHowTo video lesson'},{t:'Three types of snare sounds',u:'https://musicgurus.com/courses/learn-fundamentals-of-beatboxing-course-dana-mckeon/lessons/how-to-beatbox-snare-sound',s:'MusicGurus lesson by Dana McKeon'},MRI,yt('beatbox pf snare tutorial')]
+const MRI={t:'MRI video: see inside a beatboxer’s mouth',u:'https://sail.usc.edu/span/beatboxing/',s:'USC real-time MRI study, with clips of many kicks, snares and hi-hats'};
+const SOB={t:'How to beatbox from zero',u:'https://www.schoolofbeatbox.com/how-to-beatbox-from-scratch-master-basic-sounds-snare-drum/',s:'School of Beatbox, step-by-step guide to the basic sounds'};
+const WHT_BASIC={t:'Kick drum, hi-hat and rimshot basics',u:'https://singing-lessons.wonderhowto.com/how-to/beatbox-basic-sounds-kick-drum-hi-hat-rimshot-0123403',s:'WonderHowTo video lesson'};
+const MG_HAT={t:'How to beatbox the hi-hat',u:'https://www.musicgurus.com/courses/learn-fundamentals-of-beatboxing-course-dana-mckeon/lessons/how-to-beatbox-hihat-sound/',s:'MusicGurus lesson by Dana McKeon'};
+const MG_SN={t:'Three types of snare sounds',u:'https://musicgurus.com/courses/learn-fundamentals-of-beatboxing-course-dana-mckeon/lessons/how-to-beatbox-snare-sound',s:'MusicGurus lesson by Dana McKeon'};
+const AIRS={t:'The breath behind the beat',u:'https://reedblaylock.com/beatboxing/airstreams.html',s:'Reed Blaylock: how each sound uses air (includes the spit snare and liproll)'};
+// Each pad is a category; each category has styles (variants). air:'in' means the sound breathes in.
+const CAT={kick:{name:'Kick',vars:['kick','k808','throat','liproll']},hat:{name:'Hi-hat',vars:['hat','open','kiss']},snare:{name:'Snare',vars:['snare','ksnare','spit']}};
+const SOUNDS={
+ kick:{key:'B',name:'Classic kick',title:'Kick drum, “B”',
+  how:['Close your lips and build a little air pressure behind them.','Release with a short, hard “B” without voicing it, like saying “b” with no vowel.','Keep it short: the punch is in the first split second.'],
+  tips:{attack:'Make the release sharper: lips tight, then pop them open fast.',len:'Cut it shorter. Stop the air right after the pop.',lenS:'Let it ring a touch longer, push a little more air.',bright:'Too hissy. Keep it low and round, more “b” and less “p”.',brightL:'A bit dull. Pop the lips harder for more click.'},
+  stages:[{st:{lips:'closed',tongue:'rest',press:1},h:'1. Set',c:'Lips sealed, cheeks firm. Build a little air pressure behind them.'},{st:{lips:'pop',tongue:'rest',air:'short'},h:'2. Pop',c:'Pop the lips open fast. Short burst, no voice.'}],
+  links:[WHT_BASIC,MRI,SOB,yt('beatbox kick drum tutorial')]},
+ k808:{key:'Bmm',name:'808 kick',title:'808 kick, “B” + hum',
+  how:['Start like the classic kick: lips sealed, a little pressure.','Pop the “B”, then hum a low note straight after: “Bmmm”.','Let the hum fade out, like a long booming bass drum.'],
+  tips:{attack:'Start with a harder “B” pop before the hum.',len:'Fade the hum sooner, it’s ringing too long.',lenS:'Hold the hum longer for more boom.',bright:'Too buzzy. Hum lower and softer with relaxed lips.',brightL:'Needs more punch on top. Pop the “B” harder.'},
+  stages:[{st:{lips:'closed',tongue:'rest',press:1},h:'1. Set',c:'Lips sealed, just like the classic kick.'},{st:{lips:'pop',tongue:'rest',air:'short',hum:1},h:'2. Pop + hum',c:'Pop the lips and hum low right away. Your voice makes the long boom.'}],
+  links:[MRI,yt('beatbox 808 kick tutorial')]},
+ throat:{key:'Gh',name:'Throat kick',title:'Throat kick, “Gh”',
+  how:['Lift the back of your tongue against the soft roof of your mouth, like starting a “g”.','Keep your lips closed and tighten your throat.','Drop the tongue sharply for a deep, short thump. No vowel after it.'],
+  tips:{attack:'Snap the tongue down faster for more thump.',len:'Shorter: it’s a quick thud, not a groan.',lenS:'Let it sit a touch longer and deeper.',bright:'Too clicky. Go deeper in the throat.',brightL:'A bit muffled. Tighten the throat for a sharper hit.'},
+  stages:[{st:{lips:'closed',tongue:'back'},h:'1. Set',c:'Back of the tongue up against the soft roof of the mouth. Lips closed.'},{st:{lips:'closed',tongue:'rest',air:'throat'},h:'2. Thump',c:'Drop the tongue fast for a deep thump down in the throat.'}],
+  links:[MRI,yt('beatbox throat kick tutorial')]},
+ liproll:{key:'Brr',name:'Lip roll',title:'Lip roll, “Brrr” (breathed in)',air:'in',
+  how:['Relax your lips and close them gently, pushed out a little.','Suck air in through one corner of your mouth so your lips flutter fast, like a motor.','Start with short bursts, then make them last. This one breathes in, so it’s great for long beats.'],
+  tips:{attack:'Get the flutter going faster: suck in a bit harder at the start.',len:'Shorter bursts to fit the beat.',lenS:'Keep the flutter going longer.',bright:'Too hissy. Relax your lips so they flap instead of whistle.',brightL:'A bit muddy. Tighten the lips slightly for a crisper buzz.'},
+  stages:[{st:{lips:'loose',tongue:'rest'},h:'1. Set',c:'Lips relaxed and gently closed, pushed out a little.'},{st:{lips:'loose',wig:1,tongue:'rest',air:'in'},h:'2. Roll',c:'Suck air in so the lips flutter: “brrr”. You breathe in while you do it.'}],
+  links:[{t:'The lip oscillation technique',u:'https://singing-lessons.wonderhowto.com/how-to/beatbox-lip-oscillation-vibration-technique-260088',s:'WonderHowTo video lesson'},{t:'The inward roll',u:'https://singing-lessons.wonderhowto.com/how-to/beatbox-inward-roll-211691',s:'WonderHowTo video lesson'},AIRS,yt('beatbox lip roll tutorial')]},
+ hat:{key:'t',name:'Closed hat',title:'Hi-hat, “t”',
+  how:['Put your tongue tip behind your top teeth.','Release a crisp, quiet “t” with no vowel after it.','Smile slightly: it brightens the sound.'],
+  tips:{attack:'Snap the tongue off faster for a crisper tick.',len:'Shorter! A hi-hat is a tiny tick, cut the air right away.',lenS:'Add a touch of “ts” hiss to let it ring a little.',bright:'Very bright already, ease off the hiss.',brightL:'Needs more sizzle. Smile and push air through your teeth.'},
+  stages:[{st:{lips:'smile',tongue:'ridge'},h:'1. Set',c:'Tongue tip on the ridge just behind your top teeth. Lips a little apart.'},{st:{lips:'smile',tongue:'drop',air:'thin'},h:'2. Flick',c:'Flick the tip down for a crisp “t”. Air slips out through the teeth.'}],
+  links:[WHT_BASIC,MG_HAT,MRI,yt('beatbox hi hat tutorial')]},
+ open:{key:'tss',name:'Open hat',title:'Open hi-hat, “tss”',
+  how:['Start like the closed hat: tongue tip behind your top teeth.','Release the “t” and keep air hissing through your teeth: “tsss”.','Cut the hiss off cleanly, like the hat closing.'],
+  tips:{attack:'Start with a sharper “t” before the hiss.',len:'Close it sooner, the hiss is running long.',lenS:'Let the “sss” ring out longer.',bright:'Ease off: less pressure behind the hiss.',brightL:'More sizzle. Smile and push the air through your teeth.'},
+  stages:[{st:{lips:'smile',tongue:'ridge'},h:'1. Set',c:'Tongue tip on the ridge behind the top teeth, lips apart in a slight smile.'},{st:{lips:'smile',tongue:'drop',air:'long'},h:'2. Tsss',c:'Release the “t” and let a long hiss run through your teeth, then cut it.'}],
+  links:[MG_HAT,MRI,yt('beatbox open hi hat tutorial')]},
+ kiss:{key:'Kiss',name:'Kiss hat',title:'Kiss hi-hat',
+  how:['Press your lips into a small pucker, like a quick kiss.','Suck a tiny bit of air in through the lips for a sharp, wet “tsk” click.','Keep it tiny. It’s a click, not a breath.'],
+  tips:{attack:'Make the click snappier: pucker tighter.',len:'Shorter. Just a tiny click.',lenS:'Let it ring a hair longer.',bright:'Too sharp. Soften the pucker a little.',brightL:'Needs more click. Pucker tighter and pull in faster.'},
+  stages:[{st:{lips:'kiss',tongue:'rest'},h:'1. Set',c:'Lips puckered and pressed together, like a kiss.'},{st:{lips:'kiss',tongue:'rest',air:'inShort'},h:'2. Click',c:'Pull a tiny bit of air in through the lips for a sharp click.'}],
+  links:[MRI,yt('beatbox kiss hi hat tutorial')]},
+ snare:{key:'Pf',name:'Pf snare',title:'Snare, “Pf”',
+  how:['Press your lips together and build pressure, like the kick.','Release a “P” and immediately let air rush out as “f” over your bottom lip.','It should sound like a short burst: “Pf!”'],
+  tips:{attack:'Hit the “P” harder before the “f”.',len:'Tighten up the “f”. Keep the burst short.',lenS:'Let the “f” spill out a bit longer.',bright:'Too much hiss. Lean on the “P” more.',brightL:'Needs more “f”. Push air across your lower lip.'},
+  stages:[{st:{lips:'closed',tongue:'rest',press:1},h:'1. Set',c:'Lips pressed together, pressure built up like the kick.'},{st:{lips:'f',tongue:'rest',air:'f'},h:'2. Pf!',c:'Pop the “P”, then the lower lip meets the top teeth and air rushes out as “f”.'}],
+  links:[{t:'The classic snare sound',u:'https://singing-lessons.wonderhowto.com/how-to/beatbox-classic-snare-sound-0123940',s:'WonderHowTo video lesson'},MG_SN,MRI,yt('beatbox pf snare tutorial')]},
+ ksnare:{key:'K',name:'Inward K snare',title:'Inward K snare (breathed in)',air:'in',
+  how:['Lift the back of your tongue toward the soft roof of your mouth, like starting a “k”.','Part your lips slightly.','Suck air in sharply over the back of the tongue: a breathed-in “k”. You breathe in on every snare.'],
+  tips:{attack:'Pull the air in sharper for a crisper crack.',len:'Shorter. Snap it, don’t slurp it.',lenS:'Let the inward hiss last a touch longer.',bright:'Too hissy. Raise the tongue more and pull in less air.',brightL:'Needs more crack. Pull the air in faster.'},
+  stages:[{st:{lips:'smile',tongue:'back'},h:'1. Set',c:'Back of the tongue raised toward the soft roof of the mouth. Lips slightly apart.'},{st:{lips:'smile',tongue:'back',air:'inBack'},h:'2. Suck in',c:'Pull air in sharply over the tongue: a “k” breathed in.'}],
+  links:[{t:'The inward K snare',u:'https://singing-lessons.wonderhowto.com/how-to/beatbox-inward-key-snare-with-stitch-325305',s:'WonderHowTo video lesson'},MG_SN,MRI,yt('beatbox inward k snare tutorial')]},
+ spit:{key:'Tch',name:'Spit snare',title:'Spit snare, “Tch”',
+  how:['Press your tongue tip against the back of your top teeth.','Keep one corner of your lips closed and push air into that cheek.','Squeeze the cheek so the air bursts out the other corner: a sharp, slightly wet “tch”. Go easy on the actual spit!'],
+  tips:{attack:'Squeeze the cheek faster for a sharper burst.',len:'Shorter burst, close the corner sooner.',lenS:'Let the burst spray out a bit longer.',bright:'Too hissy. Less air, more crack.',brightL:'Needs more sizzle. Push harder from the cheek.'},
+  stages:[{st:{lips:'closed',tongue:'ridge',press:1},h:'1. Set',c:'Tongue against the top teeth, air squeezed into one cheek.'},{st:{lips:'smile',tongue:'ridge',air:'spray'},h:'2. Tch!',c:'Squeeze the cheek so air bursts out the side of your mouth.'}],
+  links:[AIRS,yt('beatbox spit snare tutorial')]}
 };
 // Side-view (cross-section) mouth diagram, facing right. Original drawing.
 function mouth(o){
   const OR='#ff6a2b',SK='#f2c6a0',SKs='#9a6646',CAV='#4a2328',TG='#e98593',TT='#fffdf7',AIR='#7fb8ff',BG='#fbf7f0';
   const tongue={rest:'M70,180 C66,130 78,98 106,92 C126,88 142,90 150,98 C153,103 148,107 141,108 C120,113 100,124 92,180 Z',
     ridge:'M70,180 C66,130 82,96 110,90 C126,86 136,76 144,70 C150,68 151,74 147,79 C138,92 122,106 104,122 C96,135 92,160 92,180 Z',
+    back:'M70,180 C64,120 66,78 82,62 C94,55 110,60 120,72 C132,86 146,92 150,98 C153,103 148,107 141,108 C120,113 100,124 92,180 Z',
     drop:'M70,180 C66,130 78,100 106,95 C126,92 142,94 151,102 C154,107 148,111 141,112 C120,116 100,126 92,180 Z'}[o.tongue];
   const tMoves=o.tongue!=='rest';
   let lips='',air='',press='';
@@ -263,9 +301,18 @@ function mouth(o){
   if(o.lips==='pop')lips=`<path d="M157,84 L183,78 L183,98 L157,92 Z" fill="${BG}"/><path d="M157,84 C166,83 174,80 181,77 C180,73 177,70 172,68" fill="none" stroke="${OR}" stroke-width="3" stroke-linecap="round"/><path d="M157,92 C166,93 174,96 180,99 C179,103 176,106 171,108" fill="none" stroke="${OR}" stroke-width="3" stroke-linecap="round"/>`;
   if(o.lips==='smile')lips=`<path d="M157,85 L180,83 L180,91 L157,90 Z" fill="${BG}"/><path d="M157,85 L178,83" stroke="${SKs}" stroke-width="1.5"/><path d="M157,90 L178,91" stroke="${SKs}" stroke-width="1.5"/>`;
   if(o.lips==='f')lips=`<path d="M160,83 L184,74 L184,82 L160,86 Z" fill="${BG}"/><path d="M159,86 C166,85 174,83 182,82 C181,90 176,98 170,104" fill="none" stroke="${OR}" stroke-width="3" stroke-linecap="round"/>`;
+  if(o.lips==='kiss')lips=`<path d="M168,77 C178,77 184,82 184,87 C184,92 178,97 168,97" fill="${SK}" stroke="${OR}" stroke-width="3"/><path d="M172,87 L183,87" stroke="${OR}" stroke-width="2"/>`;
+  if(o.lips==='loose')lips=`<path d="M168,75 C179,77 181,83 180,87 C181,91 179,97 168,99" fill="${SK}" stroke="${o.wig?OR:SKs}" stroke-width="${o.wig?3:1.5}"/><path d="M158,87 C166,88 173,88 180,87" fill="none" stroke="${o.wig?OR:SKs}" stroke-width="2"/>`+(o.wig?`<path d="M186,78 l5,3 l-5,3 l5,3 l-5,3 l5,3 l-5,3" fill="none" stroke="${OR}" stroke-width="2" stroke-linecap="round"/>`:'');
   if(o.press)press=[[120,70],[132,78],[112,80]].map(([x,y])=>`<path d="M${x},${y} a5,5 0 1,1 7,0" fill="none" stroke="${AIR}" stroke-width="2.5" stroke-linecap="round"/>`).join('');
   const arrow=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${AIR}" stroke-width="3.5" stroke-linecap="round"/><path d="M${x2},${y2} l-8,-5 M${x2},${y2} l-8,5" stroke="${AIR}" stroke-width="3.5" stroke-linecap="round" fill="none" transform="rotate(${Math.atan2(y2-y1,x2-x1)*180/Math.PI} ${x2} ${y2})"/>`;
   if(o.air==='short')air=arrow(150,88,196,88);
+  if(o.air==='long')air=arrow(148,87,198,87)+`<path d="M168,78 l5,-4 M180,76 l5,-4 M168,96 l5,4 M180,98 l5,4" stroke="${AIR}" stroke-width="2.5" stroke-linecap="round"/>`;
+  if(o.air==='in')air=arrow(198,70,150,86)+arrow(198,104,152,90);
+  if(o.air==='inShort')air=arrow(198,87,174,87);
+  if(o.air==='inBack')air=arrow(197,86,112,74);
+  if(o.air==='throat')air=`<path d="M52,96 l-8,-6 M66,96 l8,-6 M52,112 l-8,6 M66,112 l8,6" stroke="${AIR}" stroke-width="3" stroke-linecap="round"/><circle cx="59" cy="104" r="6" fill="none" stroke="${OR}" stroke-width="3"/>`;
+  if(o.air==='spray')air=arrow(150,87,196,80)+[[184,92],[190,96],[178,98],[192,88],[186,70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="${AIR}"/>`).join('');
+  if(o.hum)air+=`<path d="M57,124 q-5,4 0,8 q5,4 0,8 q-5,4 0,8 q5,4 0,8 q-5,4 0,8" fill="none" stroke="${OR}" stroke-width="3" stroke-linecap="round"/><path d="M30,130 q-4,6 0,12 M22,126 q-6,10 0,20" fill="none" stroke="${OR}" stroke-width="2" stroke-linecap="round"/>`;
   if(o.air==='thin')air=arrow(148,87,196,87)+`<path d="M184,78 l6,-4 M186,96 l6,4" stroke="${AIR}" stroke-width="2.5" stroke-linecap="round"/>`;
   if(o.air==='f')air=arrow(150,80,197,70)+`<path d="M186,88 l7,2 M184,62 l6,-4" stroke="${AIR}" stroke-width="2.5" stroke-linecap="round"/>`;
   return `<svg viewBox="0 0 200 180" role="img" aria-hidden="true">
@@ -278,17 +325,24 @@ function mouth(o){
   <g class="press" style="transform-origin:122px 76px">${press}</g>${lips}<g class="air">${air}</g>
   </svg>`;
 }
-let cur='kick',ref={},you={},ex={},ctx=null,loopT=null,step=0;
+let cur='kick',sel={kick:'kick',hat:'hat',snare:'snare'},ref={},you={},ex={},ctx=null,loopT=null,step=0;
 const $=id=>document.getElementById(id);
 function rnd(s){return()=>(s=s*16807%2147483647)/2147483647}
 function synth(type,v){ // v: variation for example takes
-  const r=rnd(type==='kick'?7:type==='hat'?11:13);const n=Math.floor(SR*.5),x=new Float32Array(n);
-  const V=v||{dec:1,att:0,lp:0};let ph=0,prev=0,lp=0;
-  for(let i=0;i<n;i++){const t=i/SR;const a=Math.min(1,t/(.002+V.att));
-   if(type==='kick'){const f=48+110*Math.exp(-t/.04);ph+=2*Math.PI*f/SR;x[i]=a*Math.sin(ph)*Math.exp(-t/(.09*V.dec))+(t<.006?(r()-.5)*.4:0)}
-   else if(type==='hat'){const w=r()*2-1,h=w-prev;prev=w;lp+= (h-lp)*(1-V.lp);x[i]=a*lp*.8*Math.exp(-t/(.028*V.dec))}
-   else if(type==='ksnare'){const w=r()*2-1;prev+=(w-prev)*.55;lp+=(prev-lp)*.1;x[i]=Math.min(1,t/.012)*(prev-lp)*2.2*Math.exp(-t/.065)*(.75+.25*Math.sin(2*Math.PI*85*t))}
-   else{const w=r()*2-1;lp+=(w-lp)*(.35-V.lp*.3);ph+=2*Math.PI*190/SR;x[i]=a*(lp*1.1*Math.exp(-t/(.09*V.dec))+.5*Math.sin(ph)*Math.exp(-t/.03))}}
+  let seed=7;for(const ch of type)seed=(seed*31+ch.charCodeAt(0))%2147483647;const r=rnd(seed||7);
+  const n=Math.floor(SR*.5),x=new Float32Array(n);
+  const V=v||{dec:1,att:0,lp:0},D=V.dec;let ph=0,prev=0,lp=0,lp2=0;
+  for(let i=0;i<n;i++){const t=i/SR;const a=Math.min(1,t/(.002+V.att));let y=0;
+   if(type==='kick'){const f=48+110*Math.exp(-t/.04);ph+=2*Math.PI*f/SR;y=Math.sin(ph)*Math.exp(-t/(.09*D))+(t<.006?(r()-.5)*.4:0)}
+   else if(type==='k808'){const f=44+70*Math.exp(-t/.03);ph+=2*Math.PI*f/SR;y=Math.sin(ph)*Math.exp(-t/(.3*D))+(t<.005?(r()-.5)*.5:0)}
+   else if(type==='throat'){const f=55+45*Math.exp(-t/.02);ph+=2*Math.PI*f/SR;const w=r()*2-1;lp+=(w-lp)*.04;y=Math.sin(ph)*Math.exp(-t/(.055*D))+lp*3*Math.exp(-t/.02)}
+   else if(type==='liproll'){ph+=2*Math.PI*36/SR;const raw=(Math.sin(ph)>0?1:-1)+(r()-.5)*.3;lp+=(raw-lp)*.09;y=lp*Math.min(1,t/.03)*(t<.28*D?1:Math.exp(-(t-.28*D)/.04))}
+   else if(type==='hat'||type==='open'){const w=r()*2-1,h=w-prev;prev=w;lp+=(h-lp)*(1-V.lp);y=lp*.8*Math.exp(-t/((type==='open'?.15:.028)*D))}
+   else if(type==='kiss'){const w=r()*2-1,h=w-prev;prev=w;ph+=2*Math.PI*3200/SR;y=(h*.6*Math.exp(-t/(.006*D))+.5*Math.sin(ph)*Math.exp(-t/.008))}
+   else if(type==='ksnare'){const w=r()*2-1;prev+=(w-prev)*.55;lp+=(prev-lp)*.1;y=Math.min(1,t/.012)*(prev-lp)*2.2*Math.exp(-t/(.065*D))*(.75+.25*Math.sin(2*Math.PI*85*t))}
+   else if(type==='spit'){const w=r()*2-1,h=w-prev;prev=w;lp+=(h-lp)*.7;y=lp*1.2*Math.exp(-t/(.12*D))+(t<.004?(r()-.5)*.8:0)}
+   else{const w=r()*2-1;lp+=(w-lp)*(.35-V.lp*.3);ph+=2*Math.PI*190/SR;y=lp*1.1*Math.exp(-t/(.09*D))+.5*Math.sin(ph)*Math.exp(-t/.03)}
+   x[i]=a*y}
   return x;
 }
 function analyse(x,sr){
@@ -307,15 +361,19 @@ function close(a,b){return Math.exp(-Math.abs(Math.log(a/b)))}
 function scoreOf(r,y){return Math.round(100*(.25*close(r.att+2,y.att+2)+.4*close(r.len,y.len)+.35*close(r.bright,y.bright)))}
 function build(){
   const vars={kick:{dec:1.7,att:.004,lp:0},hat:{dec:2.6,att:0,lp:.5},snare:{dec:.8,att:.002,lp:.25}};
-  for(const k in SOUNDS){ref[k]=analyse(synth(k),SR);ex[k]=analyse(synth(k,vars[k]),SR)}
-  ref.ksnare=analyse(synth('ksnare'),SR);
+  for(const k in SOUNDS){ref[k]=analyse(synth(k),SR);ex[k]=analyse(synth(k,vars[k]||{dec:1.5,att:.004,lp:.3}),SR)}
 }
+try{const d=JSON.parse(localStorage.getItem('bbc-sel')||'null');if(d)for(const c in CAT)if(CAT[c].vars.includes(d[c]))sel[c]=d[c]}catch(e){}
+function saveSel(){try{localStorage.setItem('bbc-sel',JSON.stringify(sel))}catch(e){}}
+const id=()=>sel[cur];
 function pads(){
-  $('pads').innerHTML=Object.entries(SOUNDS).map(([k,s])=>`<button class="pad" data-k="${k}" aria-pressed="${k===cur}"><b>${s.key}</b><span>${s.name}</span></button>`).join('');
+  $('pads').innerHTML=Object.entries(CAT).map(([k,c])=>`<button class="pad" data-k="${k}" aria-pressed="${k===cur}"><b>${SOUNDS[sel[k]].key}</b><span>${c.name}</span></button>`).join('');
+  $('style').innerHTML=CAT[cur].vars.map(v=>`<option value="${v}"${v===id()?' selected':''}>${SOUNDS[v].name}${SOUNDS[v].air==='in'?' (breathe in)':''}${you[v]?' ✓':''}</option>`).join('');
+  $('styleLab').textContent=CAT[cur].name+' style';
 }
 function draw(){
   const s=$('wave'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
-  const r=ref[cur],y=you[cur]||ex[cur],L=24,lane=(H-L)/2,ms=350;
+  const r=ref[id()],y=you[id()]||ex[id()],L=24,lane=(H-L)/2,ms=350;
   const path=(w,sr,top)=>{const n=Math.floor(sr*ms/1000),cols=Math.floor(W),mid=top+lane/2;let d='',u='';
     for(let c=0;c<cols;c++){const a=Math.floor(c/cols*n),b=Math.floor((c+1)/cols*n);let mx=0;for(let i=a;i<b&&i<w.length;i++)mx=Math.max(mx,Math.abs(w[i]));const h=mx*lane*.46;d+=`${c?'L':'M'}${c},${(mid-h).toFixed(1)}`;u=`L${c},${(mid+h).toFixed(1)}`+u}
     return d+u+'Z'};
@@ -323,12 +381,12 @@ function draw(){
   s.innerHTML=ticks+`<path d="${path(r.wave,r.sr,0)}" fill="var(--ref)"/><path d="${path(y.wave,y.sr,lane)}" fill="var(--you)"/>`;
 }
 function render(){if(grid.kick)drawRows();
-  const S=SOUNDS[cur],r=ref[cur],y=you[cur]||ex[cur];
+  const S=SOUNDS[id()],r=ref[id()],y=you[id()]||ex[id()];
   $('scrTitle').textContent=S.title;$('howTitle').textContent='How to do the '+S.name.toLowerCase();
   $('how').innerHTML=S.how.map(h=>`<li>${h}</li>`).join('');
-  $('panels').innerHTML=STAGES[cur].map(p=>`<figure class="panel">${mouth(p.st)}<figcaption><b>${p.h}</b>${p.c}</figcaption></figure>`).join('');
-  $('links').innerHTML=LINKS[cur].map(l=>`<li><a href="${l.u}" target="_blank" rel="noopener">${l.t}</a><small>${l.s}</small></li>`).join('');
-  $('scrWho').textContent=you[cur]?'Your latest take against the reference.':'Showing an example take. Record your own to replace it.';
+  $('panels').innerHTML=S.stages.map(p=>`<figure class="panel">${mouth(p.st)}<figcaption><b>${p.h}</b>${p.c}</figcaption></figure>`).join('');
+  $('links').innerHTML=S.links.map(l=>`<li><a href="${l.u}" target="_blank" rel="noopener">${l.t}</a><small>${l.s}</small></li>`).join('');
+  $('scrWho').textContent=you[id()]?'Your latest take against the reference.':'Showing an example take. Record your own to replace it.';
   $('score').textContent=scoreOf(r,y);
   const rows=[['Punch','att','ms to peak',v=>v.toFixed(0)+' ms'],['Length','len','ms',v=>v.toFixed(0)+' ms'],['Brightness','bright','Hz',v=>(v/1000).toFixed(1)+' kHz']];
   $('meters').innerHTML=rows.map(([lab,k,,f])=>{const mx=Math.max(r[k],y[k])*1.15;return `<div class="m"><span>${lab}</span><div class="track"><i class="r" style="left:0;width:${r[k]/mx*100}%"></i><i class="y" style="left:0;width:${y[k]/mx*100}%"></i></div><em>${f(r[k])} / ${f(y[k])}</em></div>`}).join('');
@@ -342,13 +400,14 @@ function render(){if(grid.kick)drawRows();
 function beep(c,f,len){len=len||.12;try{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+len);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+len+.01)}catch(e){}}
 function ac(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx}
 function play(a,when){try{const c=ac(),b=c.createBuffer(1,a.wave.length,a.sr);b.copyToChannel(a.wave,0);const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(when||0)}catch(e){}}
-$('pads').addEventListener('click',e=>{const p=e.target.closest('.pad');if(!p)return;cur=p.dataset.k;stopWatch();render();play(ref[cur])});
-$('playRef').onclick=()=>play(ref[cur]);
+$('pads').addEventListener('click',e=>{const p=e.target.closest('.pad');if(!p)return;cur=p.dataset.k;stopWatch();render();play(ref[id()])});
+$('style').onchange=e=>{sel[cur]=e.target.value;saveSel();stopWatch();render();syncSn();play(ref[id()])};
+$('playRef').onclick=()=>play(ref[id()]);
 let watchTok=0;
 function stopWatch(){watchTok++;$('anim').hidden=true;$('panels').hidden=false;$('watch').textContent='▶ Watch & listen'}
 $('watch').onclick=async()=>{
   if(!$('anim').hidden){stopWatch();return}
-  const tok=++watchTok,k=cur,[a,b]=STAGES[k],A=$('anim'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const tok=++watchTok,k=id(),[a,b]=SOUNDS[k].stages,A=$('anim'),wait=ms=>new Promise(r=>setTimeout(r,ms));
   A.innerHTML=`<div class="st on">${mouth(a.st)}<span class="lab">${a.h.replace(/^\d\.\s*/,'')}</span></div><div class="st">${mouth(b.st)}<span class="lab">${SOUNDS[k].key}!</span></div><span class="rep"></span>`;
   A.hidden=false;$('panels').hidden=true;$('watch').textContent='■ Stop';
   const [s1,s2]=A.querySelectorAll('.st'),rep=A.querySelector('.rep'),c=ac();
@@ -359,10 +418,10 @@ $('watch').onclick=async()=>{
     s1.classList.remove('on');s2.classList.add('on');
     await wait(650)}
   if(tok===watchTok)stopWatch()};
-$('playYou').onclick=()=>play(you[cur]||ex[cur]);
+$('playYou').onclick=()=>play(you[id()]||ex[id()]);
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('err').hidden=true;
   try{const c=ac(),buf=await c.decodeAudioData(await f.arrayBuffer());const d=buf.getChannelData(0);const a=analyse(d,buf.sampleRate);
-   if(!a)throw 0;you[cur]=a;render()}catch(_){$('err').textContent='Couldn’t read that recording. Try an .m4a, .mp3 or .wav with the sound clearly audible.';$('err').hidden=false}};
+   if(!a)throw 0;you[id()]=a;render()}catch(_){$('err').textContent='Couldn’t read that recording. Try an .m4a, .mp3 or .wav with the sound clearly audible.';$('err').hidden=false}};
 $('rec').onclick=async()=>{const b=$('rec');$('err').hidden=true;let st;
   try{const c=ac();st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
    const src=c.createMediaStreamSource(st),pr=c.createScriptProcessor(4096,1,1),chunks=[];pr.onaudioprocess=e=>chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
@@ -374,29 +433,30 @@ $('rec').onclick=async()=>{const b=$('rec');$('err').hidden=true;let st;
    pr.disconnect();src.disconnect();st.getTracks().forEach(t=>t.stop());
    const n=chunks.reduce((a,x)=>a+x.length,0),all=new Float32Array(n);let o=0;for(const x of chunks){all.set(x,o);o+=x.length}
    const skip=Math.floor(c.sampleRate*.05),d=all.subarray(Math.min(skip,n));
-   const a=analyse(d,c.sampleRate);if(!a)throw{quiet:1};you[cur]=a;render()}
+   const a=analyse(d,c.sampleRate);if(!a)throw{quiet:1};you[id()]=a;render()}
   catch(e){$('count').hidden=true;if(st)st.getTracks().forEach(t=>t.stop());$('err').textContent=e&&e.quiet?'Didn’t hear anything. Get closer to the mic and try again.':'The microphone isn’t available here. Check the site’s mic permission in Chrome, or use Add a file.';$('err').hidden=false}
   b.disabled=false;b.textContent='● Record 2 sec'};
 const ROWS=['kick','hat','snare'],N=16;
 const PRESETS={starter:{kick:[0,8],hat:[4,12],snare:[]},basic:{kick:[0,8],hat:[2,6,10,14],snare:[4,12]},boombap:{kick:[0,6,10],hat:[2,8,14],snare:[4,12]},four:{kick:[0,4,8,12],hat:[2,6,10,14],snare:[]},clear:{kick:[],hat:[],snare:[]}};
-let grid={},srcOf={kick:'ref',hat:'ref',snare:'ref'},playing=false,nextT=0,sStep=0,timer=null,shown=-1,snStyle='pf';
+let grid={},srcOf={kick:'ref',hat:'ref',snare:'ref'},playing=false,nextT=0,sStep=0,timer=null,shown=-1;
 function load(name){const P=PRESETS[name];ROWS.forEach(k=>{grid[k]=Array(N).fill(false);P[k].forEach(i=>grid[k][i]=true)})}
-function save(){try{localStorage.setItem('bbc-beat',JSON.stringify({grid,srcOf,snStyle,bpm:$('bpm').value}))}catch(e){}}
-try{const d=JSON.parse(localStorage.getItem('bbc-beat')||'null');if(d&&d.grid&&ROWS.every(k=>Array.isArray(d.grid[k])&&d.grid[k].length===N)){grid=d.grid;Object.assign(srcOf,d.srcOf||{});if(d.snStyle==='k')snStyle='k';if(d.bpm){$('bpm').value=d.bpm;$('bpmV').textContent=d.bpm}}else load('basic')}catch(e){load('basic')}
-const isK=k=>k==='snare'&&snStyle==='k';
-function soundFor(k){if(isK(k))return ref.ksnare;return srcOf[k]==='mine'&&you[k]?you[k]:ref[k]}
-function cueAt(i){if(grid.snare[i]&&snStyle==='k')return'in';if(!grid.kick[i]&&!grid.hat[i]&&!grid.snare[i])return'sip';return''}
+function save(){try{localStorage.setItem('bbc-beat',JSON.stringify({grid,srcOf,bpm:$('bpm').value}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem('bbc-beat')||'null');if(d&&d.grid&&ROWS.every(k=>Array.isArray(d.grid[k])&&d.grid[k].length===N)){grid=d.grid;Object.assign(srcOf,d.srcOf||{});if(d.snStyle==='k'&&!localStorage.getItem('bbc-sel'))sel.snare='ksnare';if(d.bpm){$('bpm').value=d.bpm;$('bpmV').textContent=d.bpm}}else load('basic')}catch(e){load('basic')}
+function soundFor(k){const v=sel[k];return srcOf[k]==='mine'&&you[v]?you[v]:ref[v]}
+const anyIn=()=>ROWS.some(k=>SOUNDS[sel[k]].air==='in');
+function cueAt(i){if(ROWS.some(k=>grid[k][i]&&SOUNDS[sel[k]].air==='in'))return'in';if(!ROWS.some(k=>grid[k][i]))return'sip';return''}
 function drawRows(){
-  $('rows').innerHTML=ROWS.map(k=>{const S=SOUNDS[k],mine=!isK(k)&&srcOf[k]==='mine'&&!!you[k];
-    const seg=isK(k)?'<small>inward K reference (set in Breathing below)</small>':`<span class="seg"><button data-r="${k}" data-s="ref" aria-pressed="${srcOf[k]==='ref'}">Reference</button><button data-r="${k}" data-s="mine" aria-pressed="${srcOf[k]==='mine'}">Mine</button></span>${srcOf[k]==='mine'&&!you[k]?'<small>no take yet, using reference</small>':''}`;
-    return `<div class="row"><div class="rhead"><b>${isK(k)?'K Inward snare':S.key+' '+S.name}</b>${seg}</div>
+  $('rows').innerHTML=ROWS.map(k=>{const v=sel[k],S=SOUNDS[v],mine=srcOf[k]==='mine'&&!!you[v];
+    const seg=`<span class="seg"><button data-r="${k}" data-s="ref" aria-pressed="${srcOf[k]==='ref'}">Reference</button><button data-r="${k}" data-s="mine" aria-pressed="${srcOf[k]==='mine'}">Mine</button></span>${srcOf[k]==='mine'&&!you[v]?'<small>no take yet, using reference</small>':''}`;
+    return `<div class="row"><div class="rhead"><b>${S.key} ${S.name}</b>${seg}</div>
     <div class="cells">${grid[k].map((on,i)=>`<button class="cell${i%4===0?' q':''}${on?' on':''}${on&&mine?' mine':''}${i===shown?' now':''}" data-r="${k}" data-i="${i}" aria-label="${S.name} step ${i+1}" aria-pressed="${on}"></button>`).join('')}</div></div>`}).join('')
-  +`<div class="row"><div class="rhead"><b>Breath</b><small>${snStyle==='k'?'IN = breathe in on the snare, dot = quick nose sip':'dot = quick nose sip. Switch the snare to Inward K to breathe in on it'}</small></div>
+  +`<div class="row"><div class="rhead"><b>Breath</b><small>${anyIn()?'IN = breathe in on that sound, dot = quick nose sip':'dot = quick nose sip. Pick an inward K snare or a lip roll to breathe in on the beat'}</small></div>
     <div class="cells">${Array.from({length:N},(_,i)=>{const c=cueAt(i);return `<div class="cell br${c==='in'?' in':''}${i===shown?' now':''}" data-i="${i}">${c==='in'?'IN':c==='sip'?'•':''}</div>`}).join('')}</div></div>`;
 }
-document.querySelectorAll('#snStyle button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===snStyle));
-$('snStyle').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;snStyle=b.dataset.v;
-  document.querySelectorAll('#snStyle button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawRows();save();if(!playing)play(soundFor('snare'))});
+function syncSn(){document.querySelectorAll('#snStyle button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===sel.snare))}
+syncSn();
+$('snStyle').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel.snare=b.dataset.v;saveSel();syncSn();
+  if(cur==='snare')render();else{pads();drawRows()}if(!playing)play(soundFor('snare'))});
 $('rows').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const k=t.dataset.r;
   if(t.dataset.s){srcOf[k]=t.dataset.s}else{const i=+t.dataset.i;grid[k][i]=!grid[k][i];if(grid[k][i]&&!playing)play(soundFor(k))}
   drawRows();save()});

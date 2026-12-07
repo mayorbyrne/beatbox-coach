@@ -99,6 +99,21 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
 .panel svg{display:block;width:100%;height:auto}
 .panel figcaption{font-size:13px;line-height:1.35;padding:6px 2px 0}
 .panel figcaption b{display:block;font-size:14px}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.mhead h2{margin:0}
+.btn.sm{min-height:40px;padding:8px 14px;font-size:14px}
+.anim{position:relative;background:#fbf7f0;border-radius:12px;border:1px solid var(--line);max-width:340px;margin:0 auto;overflow:hidden}
+.anim svg{display:block;width:100%;height:auto}
+.anim .st{position:absolute;inset:0;opacity:0;transition:opacity 70ms}
+.anim .st:first-child{position:relative}
+.anim .st.on{opacity:1}
+.anim .lab{position:absolute;left:10px;top:8px;font:700 16px Inter,sans-serif;color:#1b1b1b;background:rgba(255,255,255,.85);padding:2px 10px;border-radius:999px}
+.anim .rep{position:absolute;right:10px;top:8px;font:600 13px Inter,sans-serif;color:#5d5a55}
+.anim .st.on .air{animation:shoot .3s ease-out}
+.anim .press{animation:pulse .35s ease-in-out infinite alternate}
+@keyframes shoot{from{transform:translateX(-22px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pulse{from{opacity:.25;transform:scale(.9)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.anim .st{transition:none}.anim .st.on .air,.anim .press{animation:none}}
 .key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}
 .key span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c);border:1px solid rgba(0,0,0,.25)}
 .links{margin-top:16px}
@@ -130,7 +145,8 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
   <div class="unit" style="order:-1">
     <div class="pads" id="pads"></div>
     <div class="how"><h2 id="howTitle"></h2><ol id="how"></ol></div>
-    <div class="mouth"><h2>Mouth position</h2><div class="panels" id="panels"></div>
+    <div class="mouth"><div class="mhead"><h2>Mouth position</h2><button class="btn sm" id="watch">▶ Watch &amp; listen</button></div>
+      <div class="anim" id="anim" hidden></div><div class="panels" id="panels"></div>
       <div class="key"><span style="--c:#ff6a2b">What moves</span><span style="--c:#e98593">Tongue</span><span style="--c:#fffdf7">Teeth</span><span style="--c:#7fb8ff">Air</span></div></div>
     <div class="links"><h2>Learn more</h2><ul id="links"></ul></div>
     <div class="btns">
@@ -214,7 +230,7 @@ function mouth(o){
   <path d="${tongue}" fill="${TG}" stroke="${tMoves?OR:'#b55a67'}" stroke-width="${tMoves?3:1.5}"/>
   <path d="M146,64 C151,63 155,65 156,68 L160,86 C158,88 154,88 152,87 Z" fill="${TT}" stroke="#8f8a80" stroke-width="1.2"/>
   <path d="M151,112 C155,113 158,111 158,109 L159,92 C157,90 153,90 151,92 Z" fill="${TT}" stroke="#8f8a80" stroke-width="1.2"/>
-  ${press}${lips}${air}
+  <g class="press" style="transform-origin:122px 76px">${press}</g>${lips}<g class="air">${air}</g>
   </svg>`;
 }
 let cur='kick',ref={},you={},ex={},ctx=null,loopT=null,step=0;
@@ -279,8 +295,23 @@ function render(){if(grid.kick)drawRows();
 function beep(c,f,len){len=len||.12;try{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+len);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+len+.01)}catch(e){}}
 function ac(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx}
 function play(a,when){try{const c=ac(),b=c.createBuffer(1,a.wave.length,a.sr);b.copyToChannel(a.wave,0);const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(when||0)}catch(e){}}
-$('pads').addEventListener('click',e=>{const p=e.target.closest('.pad');if(!p)return;cur=p.dataset.k;render();play(ref[cur])});
+$('pads').addEventListener('click',e=>{const p=e.target.closest('.pad');if(!p)return;cur=p.dataset.k;stopWatch();render();play(ref[cur])});
 $('playRef').onclick=()=>play(ref[cur]);
+let watchTok=0;
+function stopWatch(){watchTok++;$('anim').hidden=true;$('panels').hidden=false;$('watch').textContent='▶ Watch & listen'}
+$('watch').onclick=async()=>{
+  if(!$('anim').hidden){stopWatch();return}
+  const tok=++watchTok,k=cur,[a,b]=STAGES[k],A=$('anim'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+  A.innerHTML=`<div class="st on">${mouth(a.st)}<span class="lab">${a.h.replace(/^\d\.\s*/,'')}</span></div><div class="st">${mouth(b.st)}<span class="lab">${SOUNDS[k].key}!</span></div><span class="rep"></span>`;
+  A.hidden=false;$('panels').hidden=true;$('watch').textContent='■ Stop';
+  const [s1,s2]=A.querySelectorAll('.st'),rep=A.querySelector('.rep'),c=ac();
+  for(let i=1;i<=4&&tok===watchTok;i++){
+    rep.textContent=i+' / 4';s2.classList.remove('on');s1.classList.add('on');
+    await wait(750);if(tok!==watchTok)return;
+    play(ref[k],c.currentTime+.04);await wait(40);
+    s1.classList.remove('on');s2.classList.add('on');
+    await wait(650)}
+  if(tok===watchTok)stopWatch()};
 $('playYou').onclick=()=>play(you[cur]||ex[cur]);
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('err').hidden=true;
   try{const c=ac(),buf=await c.decodeAudioData(await f.arrayBuffer());const d=buf.getChannelData(0);const a=analyse(d,buf.sampleRate);

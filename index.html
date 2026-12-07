@@ -92,6 +92,20 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
 .cell.on{background:var(--ref)}
 .cell.on.mine{background:var(--you)}
 .cell.now{outline:3px solid var(--ink);outline-offset:-3px}
+.mouth{margin-top:16px}
+.mouth h2,.links h2{font-size:18px;margin:0 0 8px}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.panel{background:#fbf7f0;color:#1b1b1b;border-radius:12px;padding:8px;margin:0;border:1px solid var(--line)}
+.panel svg{display:block;width:100%;height:auto}
+.panel figcaption{font-size:13px;line-height:1.35;padding:6px 2px 0}
+.panel figcaption b{display:block;font-size:14px}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}
+.key span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c);border:1px solid rgba(0,0,0,.25)}
+.links{margin-top:16px}
+.links ul{margin:0;padding-left:20px}
+.links li{margin-bottom:6px;font-size:15px}
+.links a{color:var(--ink);font-weight:600}
+.links small{display:block;color:var(--mute);font-size:13px;font-weight:400}
 @media(max-width:640px){.cells{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media(max-width:600px){.m{grid-template-columns:88px minmax(0,1fr) auto}.fig{min-height:210px}}
 @media(prefers-reduced-motion:reduce){.pad:active{transform:none}}
@@ -116,6 +130,9 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
   <div class="unit" style="order:-1">
     <div class="pads" id="pads"></div>
     <div class="how"><h2 id="howTitle"></h2><ol id="how"></ol></div>
+    <div class="mouth"><h2>Mouth position</h2><div class="panels" id="panels"></div>
+      <div class="key"><span style="--c:#ff6a2b">What moves</span><span style="--c:#e98593">Tongue</span><span style="--c:#fffdf7">Teeth</span><span style="--c:#7fb8ff">Air</span></div></div>
+    <div class="links"><h2>Learn more</h2><ul id="links"></ul></div>
     <div class="btns">
       <button class="btn main" id="playRef">▶ Hear reference</button>
       <button class="btn" id="playYou">▶ Hear your take</button>
@@ -156,6 +173,50 @@ const SOUNDS={
   how:['Press your lips together and build pressure, like the kick.','Release a “P” and immediately let air rush out as “f” over your bottom lip.','It should sound like a short burst: “Pf!”'],
   tips:{attack:'Hit the “P” harder before the “f”.',len:'Tighten up the “f”. Keep the burst short.',lenS:'Let the “f” spill out a bit longer.',bright:'Too much hiss. Lean on the “P” more.',brightL:'Needs more “f”. Push air across your lower lip.'}}
 };
+const MRI={t:'MRI video: see inside a beatboxer’s mouth',u:'https://sail.usc.edu/span/beatboxing/',s:'USC real-time MRI study, with clips of kicks, snares and hi-hats'};
+const SOB={t:'How to beatbox from zero',u:'https://www.schoolofbeatbox.com/how-to-beatbox-from-scratch-master-basic-sounds-snare-drum/',s:'School of Beatbox, step-by-step guide to the basic sounds'};
+const yt=q=>({t:'Video tutorials',u:'https://www.youtube.com/results?search_query='+encodeURIComponent(q),s:'YouTube search: '+q});
+const STAGES={
+ kick:[{st:{lips:'closed',tongue:'rest',press:1},h:'1. Set',c:'Lips sealed, cheeks firm. Build a little air pressure behind them.'},
+       {st:{lips:'pop',tongue:'rest',air:'short'},h:'2. Pop',c:'Pop the lips open fast. Short burst, no voice.'}],
+ hat:[{st:{lips:'smile',tongue:'ridge'},h:'1. Set',c:'Tongue tip on the ridge just behind your top teeth. Lips a little apart.'},
+      {st:{lips:'smile',tongue:'drop',air:'thin'},h:'2. Flick',c:'Flick the tip down for a crisp “t”. Air slips out through the teeth.'}],
+ snare:[{st:{lips:'closed',tongue:'rest',press:1},h:'1. Set',c:'Lips pressed together, pressure built up like the kick.'},
+        {st:{lips:'f',tongue:'rest',air:'f'},h:'2. Pf!',c:'Pop the “P”, then the lower lip meets the top teeth and air rushes out as “f”.'}]
+};
+const LINKS={
+ kick:[{t:'Kick drum, hi-hat and rimshot basics',u:'https://singing-lessons.wonderhowto.com/how-to/beatbox-basic-sounds-kick-drum-hi-hat-rimshot-0123403',s:'WonderHowTo video lesson'},MRI,SOB,yt('beatbox kick drum tutorial')],
+ hat:[{t:'Kick drum, hi-hat and rimshot basics',u:'https://singing-lessons.wonderhowto.com/how-to/beatbox-basic-sounds-kick-drum-hi-hat-rimshot-0123403',s:'WonderHowTo video lesson'},MRI,SOB,yt('beatbox hi hat tutorial')],
+ snare:[{t:'The classic snare sound',u:'https://singing-lessons.wonderhowto.com/how-to/beatbox-classic-snare-sound-0123940',s:'WonderHowTo video lesson'},{t:'Three types of snare sounds',u:'https://musicgurus.com/courses/learn-fundamentals-of-beatboxing-course-dana-mckeon/lessons/how-to-beatbox-snare-sound',s:'MusicGurus lesson by Dana McKeon'},MRI,yt('beatbox pf snare tutorial')]
+};
+// Side-view (cross-section) mouth diagram, facing right. Original drawing.
+function mouth(o){
+  const OR='#ff6a2b',SK='#f2c6a0',SKs='#9a6646',CAV='#4a2328',TG='#e98593',TT='#fffdf7',AIR='#7fb8ff',BG='#fbf7f0';
+  const tongue={rest:'M70,180 C66,130 78,98 106,92 C126,88 142,90 150,98 C153,103 148,107 141,108 C120,113 100,124 92,180 Z',
+    ridge:'M70,180 C66,130 82,96 110,90 C126,86 136,76 144,70 C150,68 151,74 147,79 C138,92 122,106 104,122 C96,135 92,160 92,180 Z',
+    drop:'M70,180 C66,130 78,100 106,95 C126,92 142,94 151,102 C154,107 148,111 141,112 C120,116 100,126 92,180 Z'}[o.tongue];
+  const tMoves=o.tongue!=='rest';
+  let lips='',air='',press='';
+  // lip overlays: outer edge of mouth around x 160-178, y ~ 87
+  if(o.lips==='closed')lips=`<path d="M158,87 C164,88 170,88 175,87" fill="none" stroke="${OR}" stroke-width="3" stroke-linecap="round"/><path d="M172,74 C176,79 176,84 175,87 C177,91 176,96 172,101" fill="none" stroke="${OR}" stroke-width="3"/>`;
+  if(o.lips==='pop')lips=`<path d="M157,84 L183,78 L183,98 L157,92 Z" fill="${BG}"/><path d="M157,84 C166,83 174,80 181,77 C180,73 177,70 172,68" fill="none" stroke="${OR}" stroke-width="3" stroke-linecap="round"/><path d="M157,92 C166,93 174,96 180,99 C179,103 176,106 171,108" fill="none" stroke="${OR}" stroke-width="3" stroke-linecap="round"/>`;
+  if(o.lips==='smile')lips=`<path d="M157,85 L180,83 L180,91 L157,90 Z" fill="${BG}"/><path d="M157,85 L178,83" stroke="${SKs}" stroke-width="1.5"/><path d="M157,90 L178,91" stroke="${SKs}" stroke-width="1.5"/>`;
+  if(o.lips==='f')lips=`<path d="M160,83 L184,74 L184,82 L160,86 Z" fill="${BG}"/><path d="M159,86 C166,85 174,83 182,82 C181,90 176,98 170,104" fill="none" stroke="${OR}" stroke-width="3" stroke-linecap="round"/>`;
+  if(o.press)press=[[120,70],[132,78],[112,80]].map(([x,y])=>`<path d="M${x},${y} a5,5 0 1,1 7,0" fill="none" stroke="${AIR}" stroke-width="2.5" stroke-linecap="round"/>`).join('');
+  const arrow=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${AIR}" stroke-width="3.5" stroke-linecap="round"/><path d="M${x2},${y2} l-8,-5 M${x2},${y2} l-8,5" stroke="${AIR}" stroke-width="3.5" stroke-linecap="round" fill="none" transform="rotate(${Math.atan2(y2-y1,x2-x1)*180/Math.PI} ${x2} ${y2})"/>`;
+  if(o.air==='short')air=arrow(150,88,196,88);
+  if(o.air==='thin')air=arrow(148,87,196,87)+`<path d="M184,78 l6,-4 M186,96 l6,4" stroke="${AIR}" stroke-width="2.5" stroke-linecap="round"/>`;
+  if(o.air==='f')air=arrow(150,80,197,70)+`<path d="M186,88 l7,2 M184,62 l6,-4" stroke="${AIR}" stroke-width="2.5" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 200 180" role="img" aria-hidden="true">
+  <rect width="200" height="180" fill="${BG}"/>
+  <path d="M0,0 H138 C146,14 160,30 180,48 C186,54 181,59 168,59 C171,65 175,72 175,80 C175,84 173,86 172,87 C174,90 175,95 173,101 C171,107 163,109 161,113 C165,123 167,135 161,147 C155,157 141,161 129,163 L122,180 H0 Z" fill="${SK}" stroke="${SKs}" stroke-width="1.5"/>
+  <path d="M157,84 C140,62 108,50 80,56 C62,60 52,72 48,88 L44,180 H70 C72,150 90,128 152,114 L157,92 Z" fill="${CAV}"/>
+  <path d="${tongue}" fill="${TG}" stroke="${tMoves?OR:'#b55a67'}" stroke-width="${tMoves?3:1.5}"/>
+  <path d="M146,64 C151,63 155,65 156,68 L160,86 C158,88 154,88 152,87 Z" fill="${TT}" stroke="#8f8a80" stroke-width="1.2"/>
+  <path d="M151,112 C155,113 158,111 158,109 L159,92 C157,90 153,90 151,92 Z" fill="${TT}" stroke="#8f8a80" stroke-width="1.2"/>
+  ${press}${lips}${air}
+  </svg>`;
+}
 let cur='kick',ref={},you={},ex={},ctx=null,loopT=null,step=0;
 const $=id=>document.getElementById(id);
 function rnd(s){return()=>(s=s*16807%2147483647)/2147483647}
@@ -202,6 +263,8 @@ function render(){if(grid.kick)drawRows();
   const S=SOUNDS[cur],r=ref[cur],y=you[cur]||ex[cur];
   $('scrTitle').textContent=S.title;$('howTitle').textContent='How to do the '+S.name.toLowerCase();
   $('how').innerHTML=S.how.map(h=>`<li>${h}</li>`).join('');
+  $('panels').innerHTML=STAGES[cur].map(p=>`<figure class="panel">${mouth(p.st)}<figcaption><b>${p.h}</b>${p.c}</figcaption></figure>`).join('');
+  $('links').innerHTML=LINKS[cur].map(l=>`<li><a href="${l.u}" target="_blank" rel="noopener">${l.t}</a><small>${l.s}</small></li>`).join('');
   $('scrWho').textContent=you[cur]?'Your latest take against the reference.':'Showing an example take. Record your own to replace it.';
   $('score').textContent=scoreOf(r,y);
   const rows=[['Punch','att','ms to peak',v=>v.toFixed(0)+' ms'],['Length','len','ms',v=>v.toFixed(0)+' ms'],['Brightness','bright','Hz',v=>(v/1000).toFixed(1)+' kHz']];

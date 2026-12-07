@@ -99,6 +99,25 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
 .panel svg{display:block;width:100%;height:auto}
 .panel figcaption{font-size:13px;line-height:1.35;padding:6px 2px 0}
 .panel figcaption b{display:block;font-size:14px}
+.bcards{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.bcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.bcard{background:light-dark(#ece8df,#262626);border-radius:12px;padding:12px 14px}
+.bcard b{font-size:16px}
+.bcard p{margin:6px 0 0;font-size:15px}
+.bcard .try{color:var(--mute);font-size:14px}
+.bcard .seg{margin-top:10px;flex-wrap:wrap}
+.trainer{margin-top:18px}
+.trainer h3{font-size:18px;margin:0 0 4px}
+.tbest{font-size:14px;color:var(--mute)}
+.tscreen{background:var(--screen);color:var(--scr-ink);border-radius:14px;padding:16px;text-align:center}
+.ttime{font:400 clamp(40px,10vw,60px)/1 "Archivo Black",sans-serif;font-variant-numeric:tabular-nums}
+.tcue{font:700 clamp(22px,6vw,30px)/1.2 Inter,sans-serif;min-height:1.3em;margin:10px 0;color:#a9b2ac}
+.tcue.in{color:#7fb8ff}.tcue.sip{color:#cfe3ff}
+.tbar{height:8px;background:#2e3331;border-radius:4px;overflow:hidden}
+.tbar i{display:block;height:100%;width:0;background:var(--you)}
+.cell.br{cursor:default;height:26px;display:grid;place-items:center;font:700 11px Inter,sans-serif;color:#2f7fe0;background:transparent;border:1px dashed var(--line)}
+.cell.br.in{background:#7fb8ff;color:#0d2340;border-color:transparent}
+.cell.br.now{outline:3px solid var(--ink);outline-offset:-3px}
 .mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .mhead h2{margin:0}
 .btn.sm{min-height:40px;padding:8px 14px;font-size:14px}
@@ -170,7 +189,33 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
     <label>Start from <select id="preset"><option value="">Pick a beat…</option><option value="starter">Starter: B t Pf t</option><option value="basic">Basic groove</option><option value="boombap">Boom bap</option><option value="four">Four on the floor</option><option value="clear">Empty</option></select></label>
   </div>
   <div id="rows"></div>
-  <p class="note">Orange squares play the reference, green ones play your take. A row set to “Mine” uses the reference until you record that sound.</p>
+  <p class="note">Orange squares play the reference, green ones play your take. A row set to “Mine” uses the reference until you record that sound. The Breath row shows where to breathe: <b style="color:#2f7fe0">IN</b> on an inward snare, a dot for a quick nose sip.</p>
+</section>
+
+<section class="unit beat breath">
+  <h2>Breathing for long beats</h2>
+  <p class="sub">A short beat fits in one breath. For long beats and breaks you keep air moving the whole time, without stopping to gasp.</p>
+  <div class="bcards">
+    <div class="bcard"><b>1. Don’t blow</b><p>The kick, hi-hat and Pf snare don’t need air from your lungs. A little squeeze in your throat and mouth makes them, so they don’t use up your breath.</p><p class="try">Try it: hold your breath and do “B t Pf t” a few times. If you can keep going, you’re doing it right.</p></div>
+    <div class="bcard"><b>2. Breathe in on the snare</b><p>The inward K snare is a sharp “k” sucked <i>in</i> over the back of your tongue. Use it on beats 2 and 4 and you breathe in twice every bar without stopping.</p>
+      <div class="seg" id="snStyle"><button data-v="pf" aria-pressed="true">Snare: Pf (out)</button><button data-v="k" aria-pressed="false">Inward K (in)</button></div></div>
+    <div class="bcard"><b>3. Sip through your nose</b><p>In the gaps, and even during kicks and hats, take quick, small sips of air through your nose. Lots of little sips work better than one big gasp.</p></div>
+  </div>
+  <div class="trainer">
+    <h3>Breath trainer</h3>
+    <p class="sub">Plays your beat from the beat maker and shows when to breathe. Start short and build up.</p>
+    <div class="bctl"><label>Length <select id="tLen"><option value="30">30 sec</option><option value="60" selected>1 min</option><option value="120">2 min</option><option value="180">3 min</option></select></label>
+      <button class="btn main" id="tGo">▶ Start trainer</button><span class="tbest" id="tBest"></span></div>
+    <div class="tscreen" id="tScreen" hidden><div class="ttime" id="tTime">0:00</div><div class="tcue" id="tCue">&nbsp;</div><div class="tbar"><i id="tBar"></i></div></div>
+    <p class="note">Feeling light-headed or dizzy? Stop and breathe normally for a minute.</p>
+  </div>
+  <div class="links"><h2>Learn more</h2><ul>
+    <li><a href="https://www.musicgurus.com/courses/learn-fundamentals-of-beatboxing-course-dana-mckeon/lessons/how-to-breathe-beatbox" target="_blank" rel="noopener">When do I breathe?</a><small>MusicGurus lesson by Dana McKeon: nose breathing and breathing with the sounds</small></li>
+    <li><a href="https://singing-lessons.wonderhowto.com/how-to/beatbox-inward-key-snare-with-stitch-325305" target="_blank" rel="noopener">The inward K snare</a><small>WonderHowTo video lesson</small></li>
+    <li><a href="https://www.schoolofbeatbox.com/circular-breathing-for-beatboxers-a-comprehensive-guide/" target="_blank" rel="noopener">Circular breathing for beatboxers</a><small>School of Beatbox, with drills to build up to long routines</small></li>
+    <li><a href="https://reedblaylock.com/beatboxing/airstreams.html" target="_blank" rel="noopener">The breath behind the beat</a><small>Reed Blaylock: which sounds use lung air and which don’t</small></li>
+    <li><a href="https://www.youtube.com/results?search_query=beatbox+breathing+technique+tutorial" target="_blank" rel="noopener">Video tutorials</a><small>YouTube search: beatbox breathing technique</small></li>
+  </ul></div>
 </section>
 </div></div>
 
@@ -242,6 +287,7 @@ function synth(type,v){ // v: variation for example takes
   for(let i=0;i<n;i++){const t=i/SR;const a=Math.min(1,t/(.002+V.att));
    if(type==='kick'){const f=48+110*Math.exp(-t/.04);ph+=2*Math.PI*f/SR;x[i]=a*Math.sin(ph)*Math.exp(-t/(.09*V.dec))+(t<.006?(r()-.5)*.4:0)}
    else if(type==='hat'){const w=r()*2-1,h=w-prev;prev=w;lp+= (h-lp)*(1-V.lp);x[i]=a*lp*.8*Math.exp(-t/(.028*V.dec))}
+   else if(type==='ksnare'){const w=r()*2-1;prev+=(w-prev)*.55;lp+=(prev-lp)*.1;x[i]=Math.min(1,t/.012)*(prev-lp)*2.2*Math.exp(-t/.065)*(.75+.25*Math.sin(2*Math.PI*85*t))}
    else{const w=r()*2-1;lp+=(w-lp)*(.35-V.lp*.3);ph+=2*Math.PI*190/SR;x[i]=a*(lp*1.1*Math.exp(-t/(.09*V.dec))+.5*Math.sin(ph)*Math.exp(-t/.03))}}
   return x;
 }
@@ -262,6 +308,7 @@ function scoreOf(r,y){return Math.round(100*(.25*close(r.att+2,y.att+2)+.4*close
 function build(){
   const vars={kick:{dec:1.7,att:.004,lp:0},hat:{dec:2.6,att:0,lp:.5},snare:{dec:.8,att:.002,lp:.25}};
   for(const k in SOUNDS){ref[k]=analyse(synth(k),SR);ex[k]=analyse(synth(k,vars[k]),SR)}
+  ref.ksnare=analyse(synth('ksnare'),SR);
 }
 function pads(){
   $('pads').innerHTML=Object.entries(SOUNDS).map(([k,s])=>`<button class="pad" data-k="${k}" aria-pressed="${k===cur}"><b>${s.key}</b><span>${s.name}</span></button>`).join('');
@@ -332,16 +379,24 @@ $('rec').onclick=async()=>{const b=$('rec');$('err').hidden=true;let st;
   b.disabled=false;b.textContent='● Record 2 sec'};
 const ROWS=['kick','hat','snare'],N=16;
 const PRESETS={starter:{kick:[0,8],hat:[4,12],snare:[]},basic:{kick:[0,8],hat:[2,6,10,14],snare:[4,12]},boombap:{kick:[0,6,10],hat:[2,8,14],snare:[4,12]},four:{kick:[0,4,8,12],hat:[2,6,10,14],snare:[]},clear:{kick:[],hat:[],snare:[]}};
-let grid={},srcOf={kick:'ref',hat:'ref',snare:'ref'},playing=false,nextT=0,sStep=0,timer=null,shown=-1;
+let grid={},srcOf={kick:'ref',hat:'ref',snare:'ref'},playing=false,nextT=0,sStep=0,timer=null,shown=-1,snStyle='pf';
 function load(name){const P=PRESETS[name];ROWS.forEach(k=>{grid[k]=Array(N).fill(false);P[k].forEach(i=>grid[k][i]=true)})}
-function save(){try{localStorage.setItem('bbc-beat',JSON.stringify({grid,srcOf,bpm:$('bpm').value}))}catch(e){}}
-try{const d=JSON.parse(localStorage.getItem('bbc-beat')||'null');if(d&&d.grid&&ROWS.every(k=>Array.isArray(d.grid[k])&&d.grid[k].length===N)){grid=d.grid;Object.assign(srcOf,d.srcOf||{});if(d.bpm){$('bpm').value=d.bpm;$('bpmV').textContent=d.bpm}}else load('basic')}catch(e){load('basic')}
-function soundFor(k){return srcOf[k]==='mine'&&you[k]?you[k]:ref[k]}
+function save(){try{localStorage.setItem('bbc-beat',JSON.stringify({grid,srcOf,snStyle,bpm:$('bpm').value}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem('bbc-beat')||'null');if(d&&d.grid&&ROWS.every(k=>Array.isArray(d.grid[k])&&d.grid[k].length===N)){grid=d.grid;Object.assign(srcOf,d.srcOf||{});if(d.snStyle==='k')snStyle='k';if(d.bpm){$('bpm').value=d.bpm;$('bpmV').textContent=d.bpm}}else load('basic')}catch(e){load('basic')}
+const isK=k=>k==='snare'&&snStyle==='k';
+function soundFor(k){if(isK(k))return ref.ksnare;return srcOf[k]==='mine'&&you[k]?you[k]:ref[k]}
+function cueAt(i){if(grid.snare[i]&&snStyle==='k')return'in';if(!grid.kick[i]&&!grid.hat[i]&&!grid.snare[i])return'sip';return''}
 function drawRows(){
-  $('rows').innerHTML=ROWS.map(k=>{const S=SOUNDS[k],mine=srcOf[k]==='mine'&&!!you[k];
-    return `<div class="row"><div class="rhead"><b>${S.key} ${S.name}</b><span class="seg"><button data-r="${k}" data-s="ref" aria-pressed="${srcOf[k]==='ref'}">Reference</button><button data-r="${k}" data-s="mine" aria-pressed="${srcOf[k]==='mine'}">Mine</button></span>${srcOf[k]==='mine'&&!you[k]?'<small>no take yet, using reference</small>':''}</div>
-    <div class="cells">${grid[k].map((on,i)=>`<button class="cell${i%4===0?' q':''}${on?' on':''}${on&&mine?' mine':''}${i===shown?' now':''}" data-r="${k}" data-i="${i}" aria-label="${S.name} step ${i+1}" aria-pressed="${on}"></button>`).join('')}</div></div>`}).join('');
+  $('rows').innerHTML=ROWS.map(k=>{const S=SOUNDS[k],mine=!isK(k)&&srcOf[k]==='mine'&&!!you[k];
+    const seg=isK(k)?'<small>inward K reference (set in Breathing below)</small>':`<span class="seg"><button data-r="${k}" data-s="ref" aria-pressed="${srcOf[k]==='ref'}">Reference</button><button data-r="${k}" data-s="mine" aria-pressed="${srcOf[k]==='mine'}">Mine</button></span>${srcOf[k]==='mine'&&!you[k]?'<small>no take yet, using reference</small>':''}`;
+    return `<div class="row"><div class="rhead"><b>${isK(k)?'K Inward snare':S.key+' '+S.name}</b>${seg}</div>
+    <div class="cells">${grid[k].map((on,i)=>`<button class="cell${i%4===0?' q':''}${on?' on':''}${on&&mine?' mine':''}${i===shown?' now':''}" data-r="${k}" data-i="${i}" aria-label="${S.name} step ${i+1}" aria-pressed="${on}"></button>`).join('')}</div></div>`}).join('')
+  +`<div class="row"><div class="rhead"><b>Breath</b><small>${snStyle==='k'?'IN = breathe in on the snare, dot = quick nose sip':'dot = quick nose sip. Switch the snare to Inward K to breathe in on it'}</small></div>
+    <div class="cells">${Array.from({length:N},(_,i)=>{const c=cueAt(i);return `<div class="cell br${c==='in'?' in':''}${i===shown?' now':''}" data-i="${i}">${c==='in'?'IN':c==='sip'?'•':''}</div>`}).join('')}</div></div>`;
 }
+document.querySelectorAll('#snStyle button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===snStyle));
+$('snStyle').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;snStyle=b.dataset.v;
+  document.querySelectorAll('#snStyle button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawRows();save();if(!playing)play(soundFor('snare'))});
 $('rows').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const k=t.dataset.r;
   if(t.dataset.s){srcOf[k]=t.dataset.s}else{const i=+t.dataset.i;grid[k][i]=!grid[k][i];if(grid[k][i]&&!playing)play(soundFor(k))}
   drawRows();save()});
@@ -349,10 +404,24 @@ $('preset').onchange=e=>{if(!e.target.value)return;load(e.target.value);e.target
 $('bpm').oninput=e=>{$('bpmV').textContent=e.target.value;save()};
 function sched(){const c=ac(),dur=60/+$('bpm').value/4;
   while(nextT<c.currentTime+.12){const i=sStep%N;ROWS.forEach(k=>{if(grid[k][i])play(soundFor(k),nextT)});
-    const at=nextT;setTimeout(()=>{if(playing){shown=i;document.querySelectorAll('.cell.now').forEach(x=>x.classList.remove('now'));document.querySelectorAll(`.cell[data-i="${i}"]`).forEach(x=>x.classList.add('now'))}},Math.max(0,(at-c.currentTime)*1000));
+    const at=nextT;setTimeout(()=>{if(playing){shown=i;document.querySelectorAll('.cell.now').forEach(x=>x.classList.remove('now'));document.querySelectorAll(`.cell[data-i="${i}"]`).forEach(x=>x.classList.add('now'));
+      if(tOn){const c=cueAt(i),el=$('tCue');el.className='tcue '+c;el.textContent=c==='in'?'Breathe IN on the K':c==='sip'?'sip •':' '}}},Math.max(0,(at-c.currentTime)*1000));
     nextT+=dur;sStep++}}
 $('bPlay').onclick=()=>{if(playing){playing=false;clearInterval(timer);shown=-1;drawRows();$('bPlay').textContent='▶ Play beat';return}
   const c=ac();playing=true;sStep=0;nextT=c.currentTime+.06;sched();timer=setInterval(sched,25);$('bPlay').textContent='■ Stop beat'};
+let tOn=false,tStart=0,tLen=60,tInt=null;
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function showBest(){let b=0;try{b=+localStorage.getItem('bbc-breath-best')||0}catch(e){}$('tBest').textContent=b?'Longest finished: '+fmt(b):''}
+function tStop(done){tOn=false;clearInterval(tInt);$('tGo').textContent='▶ Start trainer';if(playing)$('bPlay').click();
+  const el=$('tCue');el.className='tcue';
+  if(done){el.textContent='Done! Nice work.';$('tBar').style.width='100%';try{const b=+localStorage.getItem('bbc-breath-best')||0;if(tLen>b)localStorage.setItem('bbc-breath-best',tLen)}catch(e){}showBest()}
+  else el.textContent='Stopped at '+$('tTime').textContent}
+$('tGo').onclick=()=>{if(tOn){tStop(false);return}
+  if(!ROWS.some(k=>grid[k].some(Boolean))){load('basic');drawRows();save()}
+  tLen=+$('tLen').value;tOn=true;$('tScreen').hidden=false;$('tGo').textContent='■ Stop trainer';$('tBar').style.width='0';$('tTime').textContent='0:00';
+  if(!playing)$('bPlay').click();tStart=performance.now();
+  tInt=setInterval(()=>{if(!playing){tStop(false);return}const s=(performance.now()-tStart)/1000;$('tTime').textContent=fmt(Math.min(s,tLen));$('tBar').style.width=Math.min(100,s/tLen*100)+'%';if(s>=tLen)tStop(true)},200)};
+showBest();
 build();render();drawRows();
 const ro=new ResizeObserver(draw);ro.observe($('wave'));
 }

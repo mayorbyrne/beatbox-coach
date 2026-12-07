@@ -247,7 +247,7 @@ const MG_HAT={t:'How to beatbox the hi-hat',u:'https://www.musicgurus.com/course
 const MG_SN={t:'Three types of snare sounds',u:'https://musicgurus.com/courses/learn-fundamentals-of-beatboxing-course-dana-mckeon/lessons/how-to-beatbox-snare-sound',s:'MusicGurus lesson by Dana McKeon'};
 const AIRS={t:'The breath behind the beat',u:'https://reedblaylock.com/beatboxing/airstreams.html',s:'Reed Blaylock: how each sound uses air (includes the spit snare and liproll)'};
 // Each pad is a category; each category has styles (variants). air:'in' means the sound breathes in.
-const CAT={kick:{name:'Kick',vars:['kick','k808','throat','liproll']},hat:{name:'Hi-hat',vars:['hat','open','kiss']},snare:{name:'Snare',vars:['snare','ksnare','spit']},fx:{name:'Effects',vars:['zipper','laser']}};
+const CAT={kick:{name:'Kick',vars:['kick','k808','k909','throat','liproll']},hat:{name:'Hi-hat',vars:['hat','h909','open','kiss']},snare:{name:'Snare',vars:['snare','s808','s909','ksnare','spit']},fx:{name:'Effects',vars:['zipper','laser']}};
 const SOUNDS={
  kick:{key:'B',name:'Classic kick',title:'Kick drum, “B”',
   how:['Close your lips and build a little air pressure behind them.','Release with a short, hard “B” without voicing it, like saying “b” with no vowel.','Keep it short: the punch is in the first split second.'],
@@ -259,6 +259,11 @@ const SOUNDS={
   tips:{attack:'Start with a harder “B” pop before the hum.',len:'Fade the hum sooner, it’s ringing too long.',lenS:'Hold the hum longer for more boom.',bright:'Too buzzy. Hum lower and softer with relaxed lips.',brightL:'Needs more punch on top. Pop the “B” harder.'},
   stages:[{st:{lips:'closed',tongue:'rest',press:1},h:'1. Set',c:'Lips sealed, just like the classic kick.'},{st:{lips:'pop',tongue:'rest',air:'short',hum:1},h:'2. Pop + hum',c:'Pop the lips and hum low right away. Your voice makes the long boom.'}],
   links:[MRI,yt('beatbox 808 kick tutorial')]},
+ k909:{key:'Bum',name:'909 kick',title:'909 kick, “Bum”',
+  how:['Lips sealed tight, a little pressure behind them.','Pop a hard, clicky “B”, then a short low hum: “Bum”. Punchier and shorter than the 808.','The 909 is all about the click on top, so make the pop sharp. These copy drum-machine sounds, so the steps are a starting point. Compare with the videos.'],
+  tips:{attack:'More click: pop the lips harder.',len:'Cut the hum shorter, the 909 is tight.',lenS:'A touch more “um” after the pop.',bright:'Too clicky. Add a bit more low hum.',brightL:'Needs more click on top. Sharper pop.'},
+  stages:[{st:{lips:'closed',tongue:'rest',press:1},h:'1. Set',c:'Lips sealed tight, pressure built up.'},{st:{lips:'pop',tongue:'rest',air:'short',hum:1},h:'2. Bum',c:'A sharp, clicky pop, then a short low hum.'}],
+  links:[yt('beatbox 909 kick'),yt('how to beatbox kick drum variations')]},
  throat:{key:'Gh',name:'Throat kick',title:'Throat kick, “Gh”',
   how:['Lift the back of your tongue against the soft roof of your mouth, like starting a “g”.','Keep your lips closed and tighten your throat.','Drop the tongue sharply for a deep, short thump. No vowel after it.'],
   tips:{attack:'Snap the tongue down faster for more thump.',len:'Shorter: it’s a quick thud, not a groan.',lenS:'Let it sit a touch longer and deeper.',bright:'Too clicky. Go deeper in the throat.',brightL:'A bit muffled. Tighten the throat for a sharper hit.'},
@@ -274,6 +279,11 @@ const SOUNDS={
   tips:{attack:'Snap the tongue off faster for a crisper tick.',len:'Shorter! A hi-hat is a tiny tick, cut the air right away.',lenS:'Add a touch of “ts” hiss to let it ring a little.',bright:'Very bright already, ease off the hiss.',brightL:'Needs more sizzle. Smile and push air through your teeth.'},
   stages:[{st:{lips:'smile',tongue:'ridge'},h:'1. Set',c:'Tongue tip on the ridge just behind your top teeth. Lips a little apart.'},{st:{lips:'smile',tongue:'drop',air:'thin'},h:'2. Flick',c:'Flick the tip down for a crisp “t”. Air slips out through the teeth.'}],
   links:[WHT_BASIC,MG_HAT,MRI,yt('beatbox hi hat tutorial')]},
+ h909:{key:'tst',name:'909 hat',title:'909 hi-hat, “tst”',
+  how:['Teeth almost together, tongue tip on the ridge behind your top teeth.','Release a tight “ts” and stop it fast with the tongue: “tst”.','It should sound bright and a little metallic. Smile wide to brighten it. These copy drum-machine sounds, so the steps are a starting point. Compare with the videos.'],
+  tips:{attack:'Snap the start crisper.',len:'Stop it faster with the tongue.',lenS:'A touch more sizzle before you stop it.',bright:'Ease off the hiss a little.',brightL:'Brighter! Smile wide and bring your teeth closer.'},
+  stages:[{st:{lips:'smile',tongue:'ridge'},h:'1. Set',c:'Teeth nearly together, tongue tip on the ridge, wide smile.'},{st:{lips:'smile',tongue:'drop',air:'thin'},h:'2. tst',c:'A tight “ts” of bright air through the teeth, stopped fast.'}],
+  links:[yt('beatbox 909 hi hat'),MG_HAT]},
  open:{key:'tss',name:'Open hat',title:'Open hi-hat, “tss”',
   how:['Start like the closed hat: tongue tip behind your top teeth.','Release the “t” and keep air hissing through your teeth: “tsss”.','Cut the hiss off cleanly, like the hat closing.'],
   tips:{attack:'Start with a sharper “t” before the hiss.',len:'Close it sooner, the hiss is running long.',lenS:'Let the “sss” ring out longer.',bright:'Ease off: less pressure behind the hiss.',brightL:'More sizzle. Smile and push the air through your teeth.'},
@@ -289,6 +299,16 @@ const SOUNDS={
   tips:{attack:'Hit the “P” harder before the “f”.',len:'Tighten up the “f”. Keep the burst short.',lenS:'Let the “f” spill out a bit longer.',bright:'Too much hiss. Lean on the “P” more.',brightL:'Needs more “f”. Push air across your lower lip.'},
   stages:[{st:{lips:'closed',tongue:'rest',press:1},h:'1. Set',c:'Lips pressed together, pressure built up like the kick.'},{st:{lips:'f',tongue:'rest',air:'f'},h:'2. Pf!',c:'Pop the “P”, then the lower lip meets the top teeth and air rushes out as “f”.'}],
   links:[{t:'The classic snare sound',u:'https://singing-lessons.wonderhowto.com/how-to/beatbox-classic-snare-sound-0123940',s:'WonderHowTo video lesson'},MG_SN,MRI,yt('beatbox pf snare tutorial')]},
+ s808:{key:'Ptsh',name:'808 snare',title:'808 snare, “Ptsh”',
+  how:['Start like the Pf snare: lips sealed, a little pressure.','Pop the lips and snap straight into a quick “tsh” with your tongue tip on the ridge behind your top teeth.','Keep it short, snappy and a bit tonal: “Ptsh!”. Tighter and less breathy than the Pf. These copy drum-machine sounds, so the steps are a starting point. Compare with the videos.'],
+  tips:{attack:'Snap it sharper: harder pop.',len:'Tighter! Cut the “tsh” short.',lenS:'Let the “tsh” ring a hair longer.',bright:'Too hissy. More pop, less “sh”.',brightL:'Needs more snap. Push the “tsh” through your teeth.'},
+  stages:[{st:{lips:'closed',tongue:'ridge',press:1},h:'1. Set',c:'Lips sealed, tongue tip ready on the ridge behind the top teeth.'},{st:{lips:'smile',tongue:'drop',air:'thin'},h:'2. Ptsh!',c:'Pop the lips and flick the tongue for a short, snappy “tsh”.'}],
+  links:[yt('beatbox 808 snare'),MG_SN]},
+ s909:{key:'Pssh',name:'909 snare',title:'909 snare, “Pssh”',
+  how:['Lips sealed, a little pressure, like the Pf snare.','Pop a “P” and open straight into a bright, noisy “sshh” through your teeth.','The 909 snare is fat and hissy, so let the “sshh” spread out a bit longer than the 808. These copy drum-machine sounds, so the steps are a starting point. Compare with the videos.'],
+  tips:{attack:'Hit the “P” harder at the start.',len:'Close the hiss a bit sooner.',lenS:'Let the “sshh” spread out longer.',bright:'Too sharp. Round the “sh” with your lips.',brightL:'Needs more noise. Push more air through your teeth.'},
+  stages:[{st:{lips:'closed',tongue:'rest',press:1},h:'1. Set',c:'Lips sealed, pressure built up.'},{st:{lips:'smile',tongue:'drop',air:'long'},h:'2. Pssh',c:'Pop, then a bright, noisy hiss through the teeth.'}],
+  links:[yt('beatbox 909 snare'),MG_SN]},
  ksnare:{key:'K',name:'Inward K snare',title:'Inward K snare (breathed in)',air:'in',
   how:['Lift the back of your tongue toward the soft roof of your mouth, like starting a “k”.','Part your lips slightly.','Suck air in sharply over the back of the tongue: a breathed-in “k”. You breathe in on every snare.'],
   tips:{attack:'Pull the air in sharper for a crisper crack.',len:'Shorter. Snap it, don’t slurp it.',lenS:'Let the inward hiss last a touch longer.',bright:'Too hissy. Raise the tongue more and pull in less air.',brightL:'Needs more crack. Pull the air in faster.'},
@@ -366,6 +386,10 @@ function synth(type,v){ // v: variation for example takes
    else if(type==='kiss'){const w=r()*2-1,h=w-prev;prev=w;ph+=2*Math.PI*3200/SR;y=(h*.6*Math.exp(-t/(.006*D))+.5*Math.sin(ph)*Math.exp(-t/.008))}
    else if(type==='ksnare'){const w=r()*2-1;prev+=(w-prev)*.55;lp+=(prev-lp)*.1;y=Math.min(1,t/.012)*(prev-lp)*2.2*Math.exp(-t/(.065*D))*(.75+.25*Math.sin(2*Math.PI*85*t))}
    else if(type==='spit'){const w=r()*2-1,h=w-prev;prev=w;lp+=(h-lp)*.7;y=lp*1.2*Math.exp(-t/(.12*D))+(t<.004?(r()-.5)*.8:0)}
+   else if(type==='k909'){const f=50+160*Math.exp(-t/.022);ph+=2*Math.PI*f/SR;y=Math.sin(ph)*Math.exp(-t/(.16*D))+(t<.003?(r()-.5)*1.2:0)}
+   else if(type==='s808'){const w=r()*2-1,h=w-prev;prev=w;lp+=(h-lp)*.5;y=.6*Math.sin(2*Math.PI*185*t)*Math.exp(-t/.045)+.35*Math.sin(2*Math.PI*330*t)*Math.exp(-t/.03)+lp*.9*Math.exp(-t/(.08*D))}
+   else if(type==='s909'){const w=r()*2-1;lp+=(w-lp)*.45;y=.5*Math.sin(2*Math.PI*200*t)*Math.exp(-t/.035)+lp*1.3*Math.exp(-t/(.17*D))}
+   else if(type==='h909'){const w=r()*2-1,h=w-prev;prev=w;let m=0;for(const f of [2050,3040,3700,5230,5400,8000])m+=Math.sin(2*Math.PI*f*t)>0?1:-1;y=(h*.6+m*.06)*Math.exp(-t/(.05*D))}
    else if(type==='zipper'){const T=.3*D,u=Math.min(t/T,1),rate=25+170*u*u;ph+=2*Math.PI*rate/SR;const w=r()*2-1,h=w-prev;prev=w;const click=Math.exp(-((ph/(2*Math.PI))%1)*30);y=t<T?h*(.35*click+.15*u):h*.5*Math.exp(-(t-T)/.03)}
    else if(type==='laser'){const f=350+2600*Math.exp(-t/(.07*D));ph+=2*Math.PI*f/SR;y=Math.sin(ph+.4*Math.sin(2*Math.PI*30*t))*Math.exp(-t/(.12*D))*.9+(t<.004?(r()-.5)*.6:0)}
    else{const w=r()*2-1;lp+=(w-lp)*(.35-V.lp*.3);ph+=2*Math.PI*190/SR;y=lp*1.1*Math.exp(-t/(.09*D))+.5*Math.sin(ph)*Math.exp(-t/.03)}

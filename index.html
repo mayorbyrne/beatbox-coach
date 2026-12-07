@@ -120,6 +120,11 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
 .cell.br.now{outline:3px solid var(--ink);outline-offset:-3px}
 .style{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--mute)}
 .style select{flex:1}
+.cgrid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.cgrid{grid-template-columns:minmax(0,1fr) 280px}}
+.ctime{display:block;width:100%;height:auto;background:var(--screen);border-radius:12px}
+.chow{margin:12px 0 0;padding-left:20px}.chow li{margin-bottom:6px}
+.cpanel{max-width:320px;width:100%;margin:0 auto;align-self:start}
 .mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .mhead h2{margin:0}
 .btn.sm{min-height:40px;padding:8px 14px;font-size:14px}
@@ -183,13 +188,21 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
   </div>
 </div>
 
+<section class="unit beat combos">
+  <h2>Advanced: combos</h2>
+  <p class="sub">Two sounds at once, or one rolling straight into the next. The timeline shows how the layers stack up, and the diagram shows what your mouth is doing.</p>
+  <div class="bctl"><label>Combo <select id="combo"></select></label><button class="btn main" id="cPlay">▶ Hear it</button></div>
+  <div class="cgrid"><div><svg id="cTime" class="ctime" role="img" aria-label="Timeline of the combo layers"></svg><ol id="cHow" class="chow"></ol></div><figure class="panel cpanel" id="cMouth"></figure></div>
+  <div class="links"><h2>Learn more</h2><ul id="cLinks"></ul></div>
+</section>
+
 <section class="unit beat">
   <h2>Beat maker</h2>
   <p class="sub">Tap the squares to build a beat. Each row can use the reference sound or your own take.</p>
   <div class="bctl">
     <button class="btn main" id="bPlay">▶ Play beat</button>
     <label>Tempo <input type="range" id="bpm" min="60" max="130" value="85"> <span id="bpmV">85</span> bpm</label>
-    <label>Start from <select id="preset"><option value="">Pick a beat…</option><option value="starter">Starter: B t Pf t</option><option value="basic">Basic groove</option><option value="boombap">Boom bap</option><option value="four">Four on the floor</option><option value="clear">Empty</option></select></label>
+    <label>Start from <select id="preset"><option value="">Pick a beat…</option><option value="starter">Starter: B t Pf t</option><option value="basic">Basic groove</option><option value="boombap">Boom bap</option><option value="four">Four on the floor</option><option value="dnb">Drum and bass (half-time)</option><option value="trap">Trap (808 kick, hat rolls)</option><option value="clear">Empty</option></select></label>
   </div>
   <div id="rows"></div>
   <p class="note">Orange squares play the reference, green ones play your take. A row set to “Mine” uses the reference until you record that sound. Pick each row’s style with the Style menu up top. The Breath row shows where to breathe: <b style="color:#2f7fe0">IN</b> on a sound that breathes in, a dot for a quick nose sip.</p>
@@ -451,7 +464,7 @@ $('rec').onclick=async()=>{const b=$('rec');$('err').hidden=true;let st;
   catch(e){$('count').hidden=true;if(st)st.getTracks().forEach(t=>t.stop());$('err').textContent=e&&e.quiet?'Didn’t hear anything. Get closer to the mic and try again.':'The microphone isn’t available here. Check the site’s mic permission in Chrome, or use Add a file.';$('err').hidden=false}
   b.disabled=false;b.textContent='● Record 2 sec'};
 const ROWS=['kick','hat','snare','fx'],N=16;
-const PRESETS={starter:{kick:[0,8],hat:[4,12],snare:[]},basic:{kick:[0,8],hat:[2,6,10,14],snare:[4,12]},boombap:{kick:[0,6,10],hat:[2,8,14],snare:[4,12]},four:{kick:[0,4,8,12],hat:[2,6,10,14],snare:[]},clear:{kick:[],hat:[],snare:[]}};
+const PRESETS={starter:{kick:[0,8],hat:[4,12],snare:[]},basic:{kick:[0,8],hat:[2,6,10,14],snare:[4,12]},boombap:{kick:[0,6,10],hat:[2,8,14],snare:[4,12]},four:{kick:[0,4,8,12],hat:[2,6,10,14],snare:[]},clear:{kick:[],hat:[],snare:[]},dnb:{kick:[0,10],hat:[2,6,8,14],snare:[4,12],bpm:87,sty:{kick:'kick',hat:'hat',snare:'snare'}},trap:{kick:[0,6,10],hat:[0,2,4,6,8,10,12,13,14,15],snare:[8],fx:[15],bpm:70,sty:{kick:'k808',hat:'hat',snare:'snare',fx:'laser'}}};
 let grid={},srcOf={kick:'ref',hat:'ref',snare:'ref',fx:'ref'},playing=false,nextT=0,sStep=0,timer=null,shown=-1;
 function load(name){const P=PRESETS[name];ROWS.forEach(k=>{grid[k]=Array(N).fill(false);(P[k]||[]).forEach(i=>grid[k][i]=true)})}
 function save(){try{localStorage.setItem('bbc-beat',JSON.stringify({grid,srcOf,bpm:$('bpm').value}))}catch(e){}}
@@ -474,7 +487,8 @@ $('snStyle').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('rows').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const k=t.dataset.r;
   if(t.dataset.s){srcOf[k]=t.dataset.s}else{const i=+t.dataset.i;grid[k][i]=!grid[k][i];if(grid[k][i]&&!playing)play(soundFor(k))}
   drawRows();save()});
-$('preset').onchange=e=>{if(!e.target.value)return;load(e.target.value);e.target.value='';drawRows();save()};
+$('preset').onchange=e=>{const P=PRESETS[e.target.value];if(!P)return;load(e.target.value);e.target.value='';
+  if(P.bpm){$('bpm').value=P.bpm;$('bpmV').textContent=P.bpm}if(P.sty){Object.assign(sel,P.sty);saveSel();syncSn();render()}drawRows();save()};
 $('bpm').oninput=e=>{$('bpmV').textContent=e.target.value;save()};
 function sched(){const c=ac(),dur=60/+$('bpm').value/4;
   while(nextT<c.currentTime+.12){const i=sStep%N;ROWS.forEach(k=>{if(grid[k][i])play(soundFor(k),nextT)});
@@ -497,6 +511,43 @@ $('tGo').onclick=()=>{if(tOn){tStop(false);return}
   tInt=setInterval(()=>{if(!playing){tStop(false);return}const s=(performance.now()-tStart)/1000;$('tTime').textContent=fmt(Math.min(s,tLen));$('tBar').style.width=Math.min(100,s/tLen*100)+'%';if(s>=tLen)tStop(true)},200)};
 showBest();
 build();render();drawRows();
+const COMBOS=[
+ {name:'Kick + hi-hat, “Bt”',parts:[['kick',0],['hat',0]],
+  how:['Put your tongue tip on the ridge behind your top teeth, then close your lips over it.','Pop the lips for the B and flick the tongue down for the t at the same instant.','It should sound like one fat hit with a crisp top. Start slow and line them up.'],
+  mouth:{lips:'pop',tongue:'drop',air:'short'},cap:'Lips pop and the tongue tip flicks at the same moment: two moving parts, one hit.',links:[yt('beatbox kick hi hat at the same time tutorial')]},
+ {name:'Lip roll kick, “B-brrr”',parts:[['kick',0],['liproll',.07]],
+  how:['Do a classic B kick.','Keep your lips loose right after the pop and suck air back in so they flutter: “B-brrr”.','Out on the kick, in on the roll, so it gives you a breath too.'],
+  mouth:{lips:'loose',wig:1,air:'in'},cap:'After the B pops out, loose lips pull air back in and flutter.',links:[yt('beatbox lip roll kick combo tutorial'),{t:'The inward roll',u:'https://singing-lessons.wonderhowto.com/how-to/beatbox-inward-roll-211691',s:'WonderHowTo video lesson'}]},
+ {name:'Humming beat, hum + “B t B t”',parts:[['hum',0,.95],['kick',0],['hat',.24],['kick',.48],['hat',.72]],
+  how:['Hum a steady, low note through your nose and keep it going.','While humming, make small kicks and hi-hats with just your lips and tongue, no extra push from your lungs.','If the hum cuts out on the kick, make the B smaller and keep your throat relaxed.'],
+  mouth:{lips:'closed',tongue:'ridge',hum:1},cap:'The hum keeps running in your throat while the lips and tongue play the drums.',links:[{t:'How to hum while beatboxing',u:'https://singing-lessons.wonderhowto.com/how-to/hum-while-beatboxing-0124081',s:'WonderHowTo video lesson'},yt('humming beatbox tutorial')]},
+ {name:'Kick + inward K, “B-K”',parts:[['kick',0],['ksnare',.14]],
+  how:['Pop a B kick.','Straight after, suck in an inward K snare.','Out then in, back and forth. Fast and balanced, so you never run out of air.'],
+  mouth:{lips:'smile',tongue:'back',air:'inBack'},cap:'The kick pushes out, then the back of the tongue pulls air in for the K.',links:[{t:'The inward K snare',u:'https://singing-lessons.wonderhowto.com/how-to/beatbox-inward-key-snare-with-stitch-325305',s:'WonderHowTo video lesson'},yt('beatbox kick inward k snare tutorial')]}
+];
+const LCOL=['#ff6a2b','#5fe0b5','#7fb8ff','#e9a8ff'];
+function hum(d){const n=Math.floor(SR*d),x=new Float32Array(n);for(let i=0;i<n;i++){const t=i/SR;x[i]=.32*Math.min(1,t/.03,(d-t)/.05)*(Math.sin(2*Math.PI*110*t)+.35*Math.sin(2*Math.PI*220*t)+.12*Math.sin(2*Math.PI*330*t))}return{wave:x,sr:SR}}
+let cIdx=0,cRaf=0;
+$('combo').innerHTML=COMBOS.map((c,i)=>`<option value="${i}">${c.name}</option>`).join('');
+function comboLayers(c){const seen={},rows=[];c.parts.forEach(([v,at,d])=>{if(!(v in seen)){seen[v]=rows.length;rows.push({v,hits:[]})}rows[seen[v]].hits.push([at,d||ref[v].len/1000])});return rows}
+function drawCombo(ph){const c=COMBOS[cIdx],rows=comboLayers(c),W=340,L=92,RH=34,T=24,H=T+rows.length*RH+8,sx=t=>L+t*(W-L-10);
+  let g=`<rect width="${W}" height="${H}" fill="var(--screen)"/>`;
+  for(let t=0;t<=1;t+=.25)g+=`<line x1="${sx(t)}" x2="${sx(t)}" y1="${T-4}" y2="${H-6}" stroke="#3a403d"/><text x="${sx(t)}" y="15" text-anchor="${t>=1?'end':'middle'}" fill="#9aa39d" font-size="11">${t.toFixed(2)}s</text>`;
+  rows.forEach((r,i)=>{const y=T+i*RH,col=LCOL[i%4],S=SOUNDS[r.v],lab=r.v==='hum'?'Hum':S.name;
+    g+=`<text x="8" y="${y+RH/2+4}" fill="#e9efe9" font-size="12" font-weight="600">${lab.length>13?lab.slice(0,12)+'…':lab}</text>`;
+    r.hits.forEach(([at,d])=>{g+=`<rect x="${sx(at)}" y="${y+7}" width="${Math.max(5,sx(at+Math.min(d,1-at))-sx(at))}" height="${RH-14}" rx="4" fill="${col}"/>`})});
+  if(ph!=null)g+=`<line x1="${sx(ph)}" x2="${sx(ph)}" y1="${T-4}" y2="${H-6}" stroke="#fff" stroke-width="2"/>`;
+  const sv=$('cTime');sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=g}
+function renderCombo(){const c=COMBOS[cIdx];drawCombo();
+  $('cHow').innerHTML=c.how.map(h=>`<li>${h}</li>`).join('');
+  $('cMouth').innerHTML=mouth(c.mouth)+`<figcaption><b>Mouth during the combo</b>${c.cap}</figcaption>`;
+  $('cLinks').innerHTML=c.links.map(l=>`<li><a href="${l.u}" target="_blank" rel="noopener">${l.t}</a><small>${l.s}</small></li>`).join('')}
+$('combo').onchange=e=>{cIdx=+e.target.value;cancelAnimationFrame(cRaf);renderCombo()};
+$('cPlay').onclick=()=>{const c=COMBOS[cIdx],cx=ac(),t0=cx.currentTime+.05;
+  c.parts.forEach(([v,at,d])=>{play(v==='hum'?hum(d):soundFor0(v),t0+at)});
+  cancelAnimationFrame(cRaf);const step=()=>{const ph=cx.currentTime-t0;if(ph>1.05){drawCombo();return}drawCombo(Math.max(0,ph));cRaf=requestAnimationFrame(step)};step()};
+function soundFor0(v){return ref[v]}
+renderCombo();
 const ro=new ResizeObserver(draw);ro.observe($('wave'));
 }
 </script>

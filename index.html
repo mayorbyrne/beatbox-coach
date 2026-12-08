@@ -241,7 +241,7 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
 </div></div>
 
 <div class="count" id="count" hidden></div>
-<footer class="credits"><p>Real reference sounds for the classic kick, Pf snare, 909 snare, closed hi-hat and open hi-hat are cut from <a href="https://freesound.org/people/unfa/sounds/714272" target="_blank" rel="noopener">“unfa’s complete beatbox one-shot set 2023”</a> by unfa, released under CC0. They are played back as recorded. Every other reference sound is a synthesized stand-in.</p></footer>
+<footer class="credits"><p>Real reference sounds for the classic, 808 and 909 kicks, the Pf, 808 and 909 snares, and the closed, 909 and open hi-hats are cut from <a href="https://freesound.org/people/unfa/sounds/714272" target="_blank" rel="noopener">“unfa’s complete beatbox one-shot set 2023”</a> by unfa, released under CC0. They are played back as recorded. Every other reference sound is a synthesized stand-in.</p></footer>
 <script>
 {
 const SR=44100;
@@ -438,11 +438,11 @@ function build(){
   const vars={kick:{dec:1.7,att:.004,lp:0},hat:{dec:2.6,att:0,lp:.5},snare:{dec:.8,att:.002,lp:.25}};
   for(const k in SOUNDS){ref[k]=analyse(synth(k),SR);ex[k]=analyse(synth(k,vars[k]||{dec:1.5,att:.004,lp:.3}),SR)}
 }
-const REAL=['kick','snare','s909','hat','open'];
+const REAL=['kick','snare','s909','hat','open','k909','k808','s808','h909'],RNOTE={k808:'his low tom, the closest thing in his set to an 808 boom',k909:'one of his punchier kicks',s808:'one of his tighter snares',h909:'another of his closed hi-hats',s909:'one of his EDM-style snares'};
 async function loadReal(){let C;try{C=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,48000)}catch(e){return}
   await Promise.all(REAL.map(async k=>{try{const res=await fetch('samples/'+k+'.wav');if(!res.ok)return;const ab=await res.arrayBuffer();
     const buf=await new Promise((ok,no)=>{const p=C.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no)});
-    const w=buf.getChannelData(0),sr=buf.sampleRate,a=analyse(w,sr);if(a){a.real=true;ref[k]=a;
+    const w=buf.getChannelData(0),sr=buf.sampleRate,a=analyse(w,sr);if(a){a.real=RNOTE[k]||true;ref[k]=a;
       const y=new Float32Array(w.length);let lp=0;for(let i=0;i<w.length;i++){lp+=(w[i]-lp)*.45;y[i]=lp*Math.exp(-i/sr/.18)}const e=analyse(y,sr);if(e)ex[k]=e}}catch(e){}}));
   render()}
 try{const d=JSON.parse(localStorage.getItem('bbc-sel')||'null');if(d)for(const c in CAT)if(CAT[c].vars.includes(d[c]))sel[c]=d[c]}catch(e){}
@@ -468,7 +468,7 @@ function render(){if(grid.kick)drawRows();
   $('how').innerHTML=S.how.map(h=>`<li>${h}</li>`).join('');
   $('panels').innerHTML=S.stages.map(p=>`<figure class="panel">${mouth(p.st)}<figcaption><b>${p.h}</b>${p.c}</figcaption></figure>`).join('');
   $('links').innerHTML=S.links.map(l=>`<li><a href="${l.u}" target="_blank" rel="noopener">${l.t}</a><small>${l.s}</small></li>`).join('');
-  $('refSrc').textContent=r&&r.real?'Reference: real recording by unfa (CC0)':'Reference: synthesized stand-in, see Learn more for the real thing';
+  $('refSrc').textContent=r&&r.real?'Reference: real recording by unfa (CC0)'+(typeof r.real==='string'?', '+r.real:''):'Reference: synthesized stand-in, see Learn more for the real thing';
   $('scrWho').textContent=you[id()]?'Your latest take against the reference.':'Showing an example take. Record your own to replace it.';
   $('score').textContent=scoreOf(r,y);
   const rows=[['Punch','att','ms to peak',v=>v.toFixed(0)+' ms'],['Length','len','ms',v=>v.toFixed(0)+' ms'],['Brightness','bright','Hz',v=>(v/1000).toFixed(1)+' kHz']];

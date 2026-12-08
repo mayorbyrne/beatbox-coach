@@ -67,6 +67,9 @@ input[type=range]{accent-color:var(--ref);width:140px}
 .steps i.on.mine{background:var(--you)}
 select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--ink);background:var(--body);color:var(--ink)}
 .note{font-size:13px;color:var(--mute);margin-top:12px}
+.refsrc{font-size:12px;opacity:.75;margin:2px 0 0}
+.credits{max-width:1100px;margin:0 auto 32px;padding:0 16px;font-size:13px;color:var(--mute)}
+.credits a{color:inherit}
 .err{color:#ffb4a0;font-size:14px}
 .count{position:fixed;inset:0;display:grid;place-content:center;background:rgba(20,22,21,.94);font:400 clamp(110px,30vw,200px)/1 "Archivo Black",sans-serif;color:#e9efe9;z-index:50;text-align:center;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px)}
 .count.go{background:#22c08a;color:#0d2a1f}
@@ -161,7 +164,7 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
 <div class="deck">
   <div class="screen" id="screen">
     <div class="top">
-      <div><h2 id="scrTitle">Kick drum, “B”</h2><p id="scrWho">Showing an example take. Record your own below.</p></div>
+      <div><h2 id="scrTitle">Kick drum, “B”</h2><p id="scrWho">Showing an example take. Record your own below.</p><p class="refsrc" id="refSrc"></p></div>
       <div class="score"><b id="score">–</b><small>match out of 100</small></div>
     </div>
     <div class="legend"><span style="--c:var(--ref)">Reference</span><span style="--c:var(--you)">Your take</span></div>
@@ -238,6 +241,7 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
 </div></div>
 
 <div class="count" id="count" hidden></div>
+<footer class="credits"><p>Real reference sounds for the classic kick, Pf snare, 909 snare, closed hi-hat and open hi-hat are cut from <a href="https://freesound.org/people/unfa/sounds/714272" target="_blank" rel="noopener">“unfa’s complete beatbox one-shot set 2023”</a> by unfa, released under CC0. They are played back as recorded. Every other reference sound is a synthesized stand-in.</p></footer>
 <script>
 {
 const SR=44100;
@@ -427,6 +431,13 @@ function build(){
   const vars={kick:{dec:1.7,att:.004,lp:0},hat:{dec:2.6,att:0,lp:.5},snare:{dec:.8,att:.002,lp:.25}};
   for(const k in SOUNDS){ref[k]=analyse(synth(k),SR);ex[k]=analyse(synth(k,vars[k]||{dec:1.5,att:.004,lp:.3}),SR)}
 }
+const REAL=['kick','snare','s909','hat','open'];
+async function loadReal(){let C;try{C=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,48000)}catch(e){return}
+  await Promise.all(REAL.map(async k=>{try{const res=await fetch('samples/'+k+'.wav');if(!res.ok)return;const ab=await res.arrayBuffer();
+    const buf=await new Promise((ok,no)=>{const p=C.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no)});
+    const w=buf.getChannelData(0),sr=buf.sampleRate,a=analyse(w,sr);if(a){a.real=true;ref[k]=a;
+      const y=new Float32Array(w.length);let lp=0;for(let i=0;i<w.length;i++){lp+=(w[i]-lp)*.45;y[i]=lp*Math.exp(-i/sr/.18)}const e=analyse(y,sr);if(e)ex[k]=e}}catch(e){}}));
+  render()}
 try{const d=JSON.parse(localStorage.getItem('bbc-sel')||'null');if(d)for(const c in CAT)if(CAT[c].vars.includes(d[c]))sel[c]=d[c]}catch(e){}
 function saveSel(){try{localStorage.setItem('bbc-sel',JSON.stringify(sel))}catch(e){}}
 const id=()=>sel[cur];
@@ -450,6 +461,7 @@ function render(){if(grid.kick)drawRows();
   $('how').innerHTML=S.how.map(h=>`<li>${h}</li>`).join('');
   $('panels').innerHTML=S.stages.map(p=>`<figure class="panel">${mouth(p.st)}<figcaption><b>${p.h}</b>${p.c}</figcaption></figure>`).join('');
   $('links').innerHTML=S.links.map(l=>`<li><a href="${l.u}" target="_blank" rel="noopener">${l.t}</a><small>${l.s}</small></li>`).join('');
+  $('refSrc').textContent=r&&r.real?'Reference: real recording by unfa (CC0)':'Reference: synthesized stand-in, see Learn more for the real thing';
   $('scrWho').textContent=you[id()]?'Your latest take against the reference.':'Showing an example take. Record your own to replace it.';
   $('score').textContent=scoreOf(r,y);
   const rows=[['Punch','att','ms to peak',v=>v.toFixed(0)+' ms'],['Length','len','ms',v=>v.toFixed(0)+' ms'],['Brightness','bright','Hz',v=>(v/1000).toFixed(1)+' kHz']];
@@ -547,7 +559,7 @@ $('tGo').onclick=()=>{if(tOn){tStop(false);return}
   if(!playing)$('bPlay').click();tStart=performance.now();
   tInt=setInterval(()=>{if(!playing){tStop(false);return}const s=(performance.now()-tStart)/1000;$('tTime').textContent=fmt(Math.min(s,tLen));$('tBar').style.width=Math.min(100,s/tLen*100)+'%';if(s>=tLen)tStop(true)},200)};
 showBest();
-build();render();drawRows();
+build();render();drawRows();loadReal();
 const COMBOS=[
  {name:'Kick + hi-hat, “Bt”',parts:[['kick',0],['hat',0]],
   how:['Put your tongue tip on the ridge behind your top teeth, then close your lips over it.','Pop the lips for the B and flick the tongue down for the t at the same instant.','It should sound like one fat hit with a crisp top. Start slow and line them up.'],

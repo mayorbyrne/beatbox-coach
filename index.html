@@ -91,6 +91,11 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
 .seg button{appearance:none;border:0;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;padding:6px 14px;min-height:36px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--body)}
 .cells{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px}
+.r32 .cells{gap:3px}
+.r32 .cell{height:38px}
+.r32 .cell.br{height:22px;font-size:9px}
+.cell.sub:not(.on){opacity:.6}
+.r32 .cells+.cells{margin-top:3px}
 .cell{appearance:none;border:0;border-radius:6px;height:44px;cursor:pointer;background:light-dark(#d9d4c9,#2c2c2c);padding:0}
 .cell.q{background:light-dark(#cbc5b8,#383838)}
 .cell.on{background:var(--ref)}
@@ -203,9 +208,10 @@ select{font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;border-radi
 
 <section class="unit beat">
   <h2>Beat maker</h2>
-  <p class="sub">Tap the squares to build a beat. Each row can use the reference sound or your own take.</p>
+  <p class="sub">Tap the squares to build a beat. Each square is a 16th note (or a 32nd note in 32nds mode), and each shaded group is one beat. Each row can use the reference sound or your own take.</p>
   <div class="bctl">
     <button class="btn main" id="bPlay">▶ Play beat</button>
+    <span class="seg" id="res"><button data-n="16" aria-pressed="true">16ths</button><button data-n="32" aria-pressed="false">32nds</button></span>
     <label>Tempo <input type="range" id="bpm" min="60" max="130" value="85"> <span id="bpmV">85</span> bpm</label>
     <label>Start from <select id="preset"><option value="">Pick a beat…</option><option value="starter">Starter: B t Pf t</option><option value="basic">Basic groove</option><option value="boombap">Boom bap</option><option value="four">Four on the floor</option><option value="dnb">Drum and bass (half-time)</option><option value="trap">Trap (808 kick, hat rolls)</option><option value="clear">Empty</option></select></label>
   </div>
@@ -519,10 +525,10 @@ $('rec').onclick=async()=>{const b=$('rec');$('err').hidden=true;let st;
    const a=analyse(d,c.sampleRate);if(!a)throw{quiet:1};you[id()]=a;render()}
   catch(e){$('count').hidden=true;if(st)st.getTracks().forEach(t=>t.stop());$('err').textContent=e&&e.quiet?'Didn’t hear anything. Get closer to the mic and try again.':'The microphone isn’t available here. Check the site’s mic permission in Chrome, or use Add a file.';$('err').hidden=false}
   b.disabled=false;b.textContent='● Record 2 sec'};
-const ROWS=['kick','hat','snare','bass','fx'],N=16;
-const PRESETS={starter:{kick:[0,8],hat:[4,12],snare:[]},basic:{kick:[0,8],hat:[2,6,10,14],snare:[4,12]},boombap:{kick:[0,6,10],hat:[2,8,14],snare:[4,12]},four:{kick:[0,4,8,12],hat:[2,6,10,14],snare:[]},clear:{kick:[],hat:[],snare:[]},dnb:{kick:[0,10],hat:[2,6,8,14],snare:[4,12],bpm:87,sty:{kick:'kick',hat:'hat',snare:'snare'}},trap:{kick:[0,6,10],hat:[0,2,4,6,8,10,12,13,14,15],snare:[8],fx:[15],bpm:70,sty:{kick:'k808',hat:'hat',snare:'snare',fx:'laser'}}};
+const ROWS=['kick','hat','snare','bass','fx'];let N=16;try{if(localStorage.getItem('bbc-res')==='32')N=32}catch(e){}
+const PRESETS={starter:{kick:[0,8],hat:[4,12],snare:[]},basic:{kick:[0,8],hat:[2,6,10,14],snare:[4,12]},boombap:{kick:[0,6,10],hat:[2,8,14],snare:[4,12]},four:{kick:[0,4,8,12],hat:[2,6,10,14],snare:[]},clear:{kick:[],hat:[],snare:[]},dnb:{kick:[0,10],hat:[2,6,8,14],snare:[4,12],bpm:87,sty:{kick:'kick',hat:'hat',snare:'snare'}},trap:{kick:[0,6,10],hat:[0,2,4,6,8,10,12,13,14,15],snare:[8],fx:[15],bpm:70,r32:{hat:[25,27,29,30,31]},sty:{kick:'k808',hat:'hat',snare:'snare',fx:'laser'}}};
 let grid={},srcOf={kick:'ref',hat:'ref',snare:'ref',bass:'ref',fx:'ref'},playing=false,nextT=0,sStep=0,timer=null,shown=-1;
-function load(name){const P=PRESETS[name];ROWS.forEach(k=>{grid[k]=Array(N).fill(false);(P[k]||[]).forEach(i=>grid[k][i]=true)})}
+function load(name){const P=PRESETS[name],m=N/16;ROWS.forEach(k=>{grid[k]=Array(N).fill(false);(P[k]||[]).forEach(i=>grid[k][i*m]=true);if(N===32&&P.r32&&P.r32[k])P.r32[k].forEach(i=>grid[k][i]=true)})}
 function save(){try{localStorage.setItem('bbc-beat',JSON.stringify({grid,srcOf,bpm:$('bpm').value}))}catch(e){}}
 try{const d=JSON.parse(localStorage.getItem('bbc-beat')||'null');if(d&&d.grid)['fx','bass'].forEach(k=>{if(!d.grid[k])d.grid[k]=Array(N).fill(false)});if(d&&d.grid&&ROWS.every(k=>Array.isArray(d.grid[k])&&d.grid[k].length===N)){grid=d.grid;Object.assign(srcOf,d.srcOf||{});if(d.snStyle==='k'&&!localStorage.getItem('bbc-sel'))sel.snare='ksnare';if(d.bpm){$('bpm').value=d.bpm;$('bpmV').textContent=d.bpm}}else load('basic')}catch(e){load('basic')}
 function soundFor(k){const v=sel[k];return srcOf[k]==='mine'&&you[v]?you[v]:ref[v]}
@@ -531,8 +537,8 @@ function cueAt(i){if(ROWS.some(k=>grid[k][i]&&SOUNDS[sel[k]].air==='in'))return'
 function drawRows(){
   $('rows').innerHTML=ROWS.map(k=>{const v=sel[k],S=SOUNDS[v],mine=srcOf[k]==='mine'&&!!you[v];
     const seg=`<span class="seg"><button data-r="${k}" data-s="ref" aria-pressed="${srcOf[k]==='ref'}">Reference</button><button data-r="${k}" data-s="mine" aria-pressed="${srcOf[k]==='mine'}">Mine</button></span>${srcOf[k]==='mine'&&!you[v]?'<small>no take yet, using reference</small>':''}`;
-    return `<div class="row"><div class="rhead"><b>${S.key} ${S.name}</b>${seg}</div>
-    <div class="cells">${grid[k].map((on,i)=>`<button class="cell${i%4===0?' q':''}${on?' on':''}${on&&mine?' mine':''}${i===shown?' now':''}" data-r="${k}" data-i="${i}" aria-label="${S.name} step ${i+1}" aria-pressed="${on}"></button>`).join('')}</div></div>`}).join('')
+    return `<div class="row"><div class="rhead"><b>${S.name.startsWith(S.key)?S.name:S.key+' '+S.name}</b>${seg}</div>
+    <div class="cells">${grid[k].map((on,i)=>`<button class="cell${i%(N/4)===0?' q':''}${N===32&&i%2?' sub':''}${on?' on':''}${on&&mine?' mine':''}${i===shown?' now':''}" data-r="${k}" data-i="${i}" aria-label="${S.name} ${N===32?'32nd':'16th'} ${i+1}" aria-pressed="${on}"></button>`).join('')}</div></div>`}).join('')
   +`<div class="row"><div class="rhead"><b>Breath</b><small>${anyIn()?'IN = breathe in on that sound, dot = quick nose sip':'dot = quick nose sip. Pick an inward K snare or a lip roll to breathe in on the beat'}</small></div>
     <div class="cells">${Array.from({length:N},(_,i)=>{const c=cueAt(i);return `<div class="cell br${c==='in'?' in':''}${i===shown?' now':''}" data-i="${i}">${c==='in'?'IN':c==='sip'?'•':''}</div>`}).join('')}</div></div>`;
 }
@@ -545,8 +551,13 @@ $('rows').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)
   drawRows();save()});
 $('preset').onchange=e=>{const P=PRESETS[e.target.value];if(!P)return;load(e.target.value);e.target.value='';
   if(P.bpm){$('bpm').value=P.bpm;$('bpmV').textContent=P.bpm}if(P.sty){Object.assign(sel,P.sty);saveSel();syncSn();render()}drawRows();save()};
+function setRes(n){if(n===N)return;const old=N;ROWS.forEach(k=>{const g=grid[k],ng=Array(n).fill(false);if(n>old)g.forEach((v,i)=>{if(v)ng[i*2]=true});else for(let i=0;i<n;i++)ng[i]=g[2*i]||g[2*i+1];grid[k]=ng});
+  sStep=n>old?sStep*2:Math.floor(sStep/2);N=n;shown=-1;try{localStorage.setItem('bbc-res',String(n))}catch(e){}syncRes();drawRows();save()}
+function syncRes(){document.querySelectorAll('#res button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===N));$('rows').classList.toggle('r32',N===32)}
+$('res').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRes(+b.dataset.n)});
+syncRes();
 $('bpm').oninput=e=>{$('bpmV').textContent=e.target.value;save()};
-function sched(){const c=ac(),dur=60/+$('bpm').value/4;
+function sched(){const c=ac(),dur=60/+$('bpm').value/(N/4);
   while(nextT<c.currentTime+.12){const i=sStep%N;ROWS.forEach(k=>{if(grid[k][i])play(soundFor(k),nextT)});
     const at=nextT;setTimeout(()=>{if(playing){shown=i;document.querySelectorAll('.cell.now').forEach(x=>x.classList.remove('now'));document.querySelectorAll(`.cell[data-i="${i}"]`).forEach(x=>x.classList.add('now'));
       if(tOn){const c=cueAt(i),el=$('tCue');el.className='tcue '+c;el.textContent=c==='in'?'Breathe IN on the K':c==='sip'?'sip •':' '}}},Math.max(0,(at-c.currentTime)*1000));
